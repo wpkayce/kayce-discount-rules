@@ -1,4 +1,4 @@
-=== Kayce Discount Rules for WooCommerce ===
+=== Kayce Discount Rules ===
 Contributors: wpkayce
 Tags: woocommerce, discount, bulk pricing, tiered pricing, dynamic pricing
 Requires at least: 6.5
@@ -8,7 +8,7 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Bulk and tiered quantity pricing, percentage and fixed discounts by product or category, sale badges and pricing tables.
+Bulk and tiered pricing, percentage and fixed discounts by product or category, sale badges and pricing tables for WooCommerce.
 
 == Description ==
 
@@ -51,7 +51,7 @@ Kayce Discount Rules lets you run sales and quantity discounts in WooCommerce wi
 
 **Pro**
 
-[Kayce Discount Rules Pro](https://wpkayce.io/discount-rules/pro) adds Buy X Get Y, cart discounts, free gifts, conditions (cart subtotal, item count, user role, first order, date and time schedules), and control over how rules stack. Rules you create in the free plugin keep working when you add Pro.
+[Kayce Discount Rules Pro](https://wpkayce.io/plugins/) adds Buy X Get Y, cart discounts, free gifts, conditions (cart subtotal, item count, user role, first order, date and time schedules), and control over how rules stack. Rules you create in the free plugin keep working when you add Pro.
 
 == Installation ==
 
