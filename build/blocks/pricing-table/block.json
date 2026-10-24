@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "kayce-dr/pricing-table",
+  "version": "1.0.0",
+  "title": "Quantity Pricing Table",
+  "category": "woocommerce",
+  "icon": "editor-table",
+  "description": "Shows the bulk pricing tiers that apply to a product.",
+  "keywords": [
+    "bulk",
+    "tier",
+    "discount",
+    "quantity"
+  ],
+  "textdomain": "kayce-discount-rules",
+  "usesContext": [
+    "postId",
+    "postType"
+  ],
+  "attributes": {
+    "productId": {
+      "type": "number",
+      "default": 0
+    },
+    "title": {
+      "type": "string"
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "typography": {
+      "fontSize": true
+    },
+    "color": {
+      "text": true,
+      "background": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "style": "kayce-dr-frontend"
+}

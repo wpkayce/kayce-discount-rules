@@ -1,0 +1,396 @@
+<?php
+/**
+ * Engine, cart, display and REST tests against the wpkayce Local site.
+ *
+ * Creates real products and an order, restores the rule and settings
+ * options, and deletes everything it made at the end.
+ *
+ * php -d mysqli.default_socket=<wpkayce socket> tests/engine.php
+ */
+
+$_SERVER['SERVER_NAME'] = 'localhost';
+require '/Users/rohitkc/Local Sites/wpkayce/app/public/wp-load.php';
+
+use Kayce\DiscountRules\Rules_Repository;
+use Kayce\DiscountRules\Settings;
+use Kayce\DiscountRules\Condition;
+use Kayce\DiscountRules\Conditions;
+
+$siteurl = get_option( 'siteurl' );
+if ( false === strpos( $siteurl, '10008' ) ) {
+	fwrite( STDERR, "ABORT: expected the wpkayce site, got {$siteurl}\n" );
+	exit( 1 );
+}
+if ( ! function_exists( 'kayce_dr_engine' ) ) {
+	fwrite( STDERR, "ABORT: plugin not active\n" );
+	exit( 1 );
+}
+echo "site: {$siteurl}\n";
+
+$pass = 0;
+$fail = 0;
+function check( $label, $got, $want = true ) {
+	global $pass, $fail;
+	$ok = is_float( $want ) ? abs( (float) $got - $want ) < 0.0001 : $got === $want;
+	$ok ? $pass++ : $fail++;
+	printf( "  %s %-60s %s\n", $ok ? 'ok  ' : 'FAIL', $label, $ok ? '' : '(got ' . var_export( $got, true ) . ', want ' . var_export( $want, true ) . ')' );
+}
+
+$saved_rules    = get_option( Rules_Repository::OPTION, null );
+$saved_settings = get_option( Settings::OPTION, null );
+$made_posts     = array();
+$made_terms     = array();
+$made_orders    = array();
+
+$engine = kayce_dr_engine();
+$repo   = $engine->repository();
+
+function set_rules( array $rules ) {
+	kayce_dr_engine()->repository()->save_all( $rules );
+	kayce_dr_engine()->flush();
+}
+function rule( array $over ) {
+	return array_replace_recursive(
+		array(
+			'title'   => 'test',
+			'enabled' => true,
+			'type'    => 'product',
+			'filter'  => array( 'scope' => 'all' ),
+			'config'  => array(),
+			'badge'   => true,
+		),
+		$over
+	);
+}
+
+try {
+	// ---- fixtures ---------------------------------------------------------
+	$cat1         = wp_insert_term( 'KDR Test Cat 1 ' . wp_rand(), 'product_cat' );
+	$cat2         = wp_insert_term( 'KDR Test Cat 2 ' . wp_rand(), 'product_cat' );
+	$made_terms[] = $cat1['term_id'];
+	$made_terms[] = $cat2['term_id'];
+
+	$mk = function ( $name, $price, $cat, $sale = '' ) use ( &$made_posts ) {
+		$p = new WC_Product_Simple();
+		$p->set_name( $name );
+		$p->set_regular_price( (string) $price );
+		if ( '' !== $sale ) {
+			$p->set_sale_price( (string) $sale );
+		}
+		$p->set_category_ids( array( $cat ) );
+		$p->save();
+		$made_posts[] = $p->get_id();
+		return wc_get_product( $p->get_id() );
+	};
+
+	$a    = $mk( 'KDR A', 100, $cat1['term_id'] );
+	$b    = $mk( 'KDR B', 50, $cat2['term_id'] );
+	$sale = $mk( 'KDR Sale', 80, $cat1['term_id'], 60 );
+
+	$attr = new WC_Product_Attribute();
+	$attr->set_name( 'Size' );
+	$attr->set_options( array( 'S', 'L' ) );
+	$attr->set_visible( true );
+	$attr->set_variation( true );
+	$var = new WC_Product_Variable();
+	$var->set_name( 'KDR Var' );
+	$var->set_attributes( array( $attr ) );
+	$var->set_category_ids( array( $cat1['term_id'] ) );
+	$var->save();
+	$made_posts[] = $var->get_id();
+	$vids         = array();
+	foreach ( array( 'S' => 20, 'L' => 30 ) as $size => $price ) {
+		$v = new WC_Product_Variation();
+		$v->set_parent_id( $var->get_id() );
+		$v->set_attributes( array( 'size' => $size ) );
+		$v->set_regular_price( (string) $price );
+		$v->save();
+		$vids[ $size ] = $v->get_id();
+		$made_posts[]  = $v->get_id();
+	}
+	WC_Product_Variable::sync( $var->get_id() );
+	$var = wc_get_product( $var->get_id() );
+
+	Settings::save( Settings::defaults() );
+
+	// ---- sanitizing -------------------------------------------------------
+	echo "\nSANITIZE\n";
+	$r = Rules_Repository::sanitize_rule(
+		array(
+			'title'  => '<b>Hi</b>',
+			'type'   => 'bulk',
+			'filter' => array( 'scope' => 'bogus', 'products' => array( '3', 'x', 3 ) ),
+			'config' => array(
+				'count' => 'nope',
+				'tiers' => array(
+					array( 'min' => 10, 'max' => 0, 'type' => 'percent', 'value' => '20' ),
+					array( 'min' => 0, 'max' => 4, 'type' => 'evil', 'value' => -5 ),
+				),
+			),
+		)
+	);
+	check( 'title stripped', $r['title'], 'Hi' );
+	check( 'bad scope -> all', $r['filter']['scope'], 'all' );
+	check( 'ids deduped + cast', $r['filter']['products'], array( 3 ) );
+	check( 'bad count -> product', $r['config']['count'], 'product' );
+	check( 'tiers sorted by min', $r['config']['tiers'][0]['min'], 1 );
+	check( 'bad discount type -> percent', $r['config']['tiers'][0]['type'], 'percent' );
+	check( 'negative value clamped', $r['config']['tiers'][0]['value'], 0.0 );
+	check( 'id generated', 1 === preg_match( '/^r[a-z0-9]{10}$/', $r['id'] ) );
+
+	$kept = Rules_Repository::sanitize_rule( array( 'type' => 'zz_unknown', 'config' => array( 'buy' => 2, 'get' => '<i>1</i>' ) ) );
+	check( 'unknown type config kept', $kept['config']['buy'], 2 );
+	check( 'unknown type config sanitized', $kept['config']['get'], '1' );
+
+	// ---- catalog ----------------------------------------------------------
+	echo "\nCATALOG\n";
+	set_rules(
+		array(
+			rule( array( 'id' => 'cat10', 'filter' => array( 'scope' => 'categories', 'categories' => array( $cat1['term_id'] ) ), 'config' => array( 'type' => 'percent', 'value' => 10 ) ) ),
+			rule(
+				array(
+					'id'     => 'bulk',
+					'type'   => 'bulk',
+					'config' => array(
+						'count' => 'product',
+						'tiers' => array(
+							array( 'min' => 5, 'max' => 9, 'type' => 'percent', 'value' => 20 ),
+							array( 'min' => 10, 'max' => 0, 'type' => 'fixed_price', 'value' => 5 ),
+						),
+					),
+				)
+			),
+		)
+	);
+	$ca = $engine->catalog_price( $a );
+	check( 'A in cat1: 10% off -> 90', $ca['price'], 90.0 );
+	check( 'B: bulk starts at 5 -> no catalog price', $engine->catalog_price( $b ), null );
+	check( 'A price html has <del>', false !== strpos( $a->get_price_html(), '<del' ) );
+	check( 'B price html untouched', false === strpos( $b->get_price_html(), '<del' ) );
+	check( 'A counts as on sale', $a->is_on_sale() );
+	check( 'B not on sale', $b->is_on_sale(), false );
+	$flash = apply_filters( 'woocommerce_sale_flash', '<span class="onsale">Sale!</span>', get_post( $a->get_id() ), $a );
+	check( 'badge shows -10%', false !== strpos( $flash, '-10%' ) );
+	$vhtml = $var->get_price_html();
+	check( 'variable range discounted (18 – 27)', false !== strpos( $vhtml, '18' ) && false !== strpos( $vhtml, '27' ) );
+	check( 'variable on sale', $var->is_on_sale() );
+
+	$table = do_shortcode( '[kayce_discount_table product="' . $b->get_id() . '"]' );
+	check( 'table renders two tiers', 2 === substr_count( $table, '<tr data-min' ) );
+	check( 'table shows 10+', false !== strpos( $table, '10+' ) );
+	check( 'table unit price 40 for 20% off 50', false !== strpos( $table, '40' ) );
+
+	Settings::save( array_merge( Settings::all(), array( 'show_badge' => false ) ) );
+	$engine->flush();
+	$a2 = wc_get_product( $a->get_id() );
+	check( 'badge off -> not on sale', ( new Kayce\DiscountRules\Display( $engine ) )->is_on_sale( false, $a2 ), false );
+	Settings::save( Settings::defaults() );
+
+	// ---- cart -------------------------------------------------------------
+	echo "\nCART\n";
+	wc_load_cart();
+	$cart = WC()->cart;
+	$cart->empty_cart();
+
+	$ka = $cart->add_to_cart( $a->get_id(), 1 );
+	$cart->calculate_totals();
+	check( 'A x1 -> 90 (category rule)', (float) $cart->get_cart()[ $ka ]['data']->get_price(), 90.0 );
+	$cart->calculate_totals();
+	$cart->calculate_totals();
+	check( 'no compounding after 3 recalcs', (float) $cart->get_cart()[ $ka ]['data']->get_price(), 90.0 );
+
+	$cart->set_quantity( $ka, 5 );
+	check( 'A x5 -> 80 (bulk 20% beats 10%)', (float) $cart->get_cart()[ $ka ]['data']->get_price(), 80.0 );
+	check( 'cart item records rule', $cart->get_cart()[ $ka ]['kayce_dr']['rule_id'], 'bulk' );
+
+	$kb = $cart->add_to_cart( $b->get_id(), 10 );
+	$cart->calculate_totals();
+	check( 'B x10 -> fixed price 5', (float) $cart->get_cart()[ $kb ]['data']->get_price(), 5.0 );
+	check( 'subtotal 5*80 + 10*5 = 450', (float) $cart->get_subtotal(), 450.0 );
+	check( 'savings 100 + 450 = 550', Kayce\DiscountRules\Cart::savings( $cart ), 550.0 );
+
+	$cart->set_quantity( $ka, 1 );
+	check( 'A back to x1 -> 90', (float) $cart->get_cart()[ $ka ]['data']->get_price(), 90.0 );
+
+	$html = apply_filters( 'woocommerce_cart_item_price', 'X', $cart->get_cart()[ $ka ], $ka );
+	check( 'cart line strikes 100', false !== strpos( $html, '<del' ) && false !== strpos( $html, '100' ) );
+
+	// Order line meta.
+	$order         = wc_create_order();
+	$made_orders[] = $order->get_id();
+	WC()->checkout()->create_order_line_items( $order, $cart );
+	$order->save();
+	$metas = array();
+	foreach ( $order->get_items() as $item ) {
+		$metas[ $item->get_product_id() ] = $item->get_meta( '_kayce_dr_rule_id' );
+	}
+	check( 'order line A rule meta', $metas[ $a->get_id() ], 'cat10' );
+	check( 'order line B rule meta', $metas[ $b->get_id() ], 'bulk' );
+	foreach ( $order->get_items() as $item ) {
+		if ( $item->get_product_id() === $b->get_id() ) {
+			check( 'order line stores discounted price', (float) $item->get_meta( '_kayce_dr_price' ), 5.0 );
+		}
+	}
+
+	// Stats: 1x A saves 10, 10x B saves 450.
+	$order->set_status( 'processing' );
+	$order->save();
+	Kayce\DiscountRules\Stats::flush();
+	$stats = Kayce\DiscountRules\Stats::get();
+	check( 'stats: cat10 saved 10', (float) $stats['rules']['cat10']['savings'], 10.0 );
+	check( 'stats: bulk saved 450', (float) $stats['rules']['bulk']['savings'], 450.0 );
+	check( 'stats: order counted', $stats['orders'] >= 1 );
+
+	// Variations counted together per product.
+	$cart->empty_cart();
+	$k1 = $cart->add_to_cart( $var->get_id(), 3, $vids['S'], array( 'attribute_size' => 'S' ) );
+	$k2 = $cart->add_to_cart( $var->get_id(), 2, $vids['L'], array( 'attribute_size' => 'L' ) );
+	$cart->calculate_totals();
+	check( 'variations 3+2 = 5 -> S at 16', (float) $cart->get_cart()[ $k1 ]['data']->get_price(), 16.0 );
+	check( 'variations 3+2 = 5 -> L at 24', (float) $cart->get_cart()[ $k2 ]['data']->get_price(), 24.0 );
+
+	// Per-variation counting.
+	$rules                         = $repo->all();
+	$rules[1]['config']['count']   = 'variation';
+	set_rules( $rules );
+	$cart->calculate_totals();
+	check( 'per-variation: S x3 -> 10% only = 18', (float) $cart->get_cart()[ $k1 ]['data']->get_price(), 18.0 );
+
+	// Mix and match across the rule.
+	$rules[1]['config']['count'] = 'rule';
+	set_rules( $rules );
+	$cart->empty_cart();
+	$ka = $cart->add_to_cart( $a->get_id(), 2 );
+	$kb = $cart->add_to_cart( $b->get_id(), 3 );
+	$cart->calculate_totals();
+	check( 'mix: A2 + B3 = 5 -> B at 40', (float) $cart->get_cart()[ $kb ]['data']->get_price(), 40.0 );
+	check( 'mix: A at 80', (float) $cart->get_cart()[ $ka ]['data']->get_price(), 80.0 );
+
+	// Exclusions.
+	echo "\nEXCLUSIONS\n";
+	set_rules(
+		array(
+			rule(
+				array(
+					'id'     => 'all20',
+					'filter' => array( 'scope' => 'all', 'exclude_sale' => true, 'exclude_products' => array( $b->get_id() ) ),
+					'config' => array( 'type' => 'percent', 'value' => 20 ),
+				)
+			),
+		)
+	);
+	check( 'excluded product skipped', $engine->catalog_price( wc_get_product( $b->get_id() ) ), null );
+	check( 'on-sale product skipped', $engine->catalog_price( wc_get_product( $sale->get_id() ) ), null );
+	check( 'other product discounted', $engine->catalog_price( wc_get_product( $a->get_id() ) )['price'], 80.0 );
+
+	set_rules( array( rule( array( 'id' => 'ex', 'filter' => array( 'exclude_categories' => array( $cat1['term_id'] ) ), 'config' => array( 'type' => 'fixed', 'value' => 5 ) ) ) ) );
+	check( 'excluded category skipped', $engine->catalog_price( wc_get_product( $a->get_id() ) ), null );
+	check( 'fixed 5 off B -> 45', $engine->catalog_price( wc_get_product( $b->get_id() ) )['price'], 45.0 );
+
+	// Disabled rule and fail-closed conditions / types.
+	echo "\nFAIL CLOSED\n";
+	set_rules( array( rule( array( 'enabled' => false, 'config' => array( 'type' => 'percent', 'value' => 50 ) ) ) ) );
+	check( 'disabled rule ignored', $engine->catalog_price( wc_get_product( $b->get_id() ) ), null );
+
+	set_rules( array( rule( array( 'config' => array( 'type' => 'percent', 'value' => 50 ), 'conditions' => array( array( 'type' => 'zz_condition', 'min' => 100 ) ) ) ) ) );
+	check( 'unknown condition -> not applied', $engine->catalog_price( wc_get_product( $b->get_id() ) ), null );
+	check( 'unknown condition preserved', $repo->all()[0]['conditions'][0]['type'], 'zz_condition' );
+
+	Conditions::register(
+		new class() extends Condition {
+			public function id() {
+				return 'zz_condition';
+			}
+			public function label() {
+				return 'Subtotal';
+			}
+			public function matches( array $config, array $context ) {
+				return true;
+			}
+		}
+	);
+	$engine->flush();
+	check( 'registered condition -> applied', $engine->catalog_price( wc_get_product( $b->get_id() ) )['price'], 25.0 );
+
+	set_rules( array( rule( array( 'type' => 'zz_unknown', 'config' => array( 'buy' => 1 ) ) ) ) );
+	check( 'unknown type -> not applied', $engine->catalog_price( wc_get_product( $b->get_id() ) ), null );
+	check( 'unknown type survives save', $repo->all()[0]['type'], 'zz_unknown' );
+
+	// Strategy override seam.
+	set_rules(
+		array(
+			rule( array( 'id' => 'p10', 'config' => array( 'type' => 'percent', 'value' => 10 ) ) ),
+			rule( array( 'id' => 'p30', 'config' => array( 'type' => 'percent', 'value' => 30 ) ) ),
+		)
+	);
+	check( 'best price wins (30%)', $engine->catalog_price( wc_get_product( $b->get_id() ) )['price'], 35.0 );
+	$first = function ( $winner, $candidates ) {
+		return $candidates[0];
+	};
+	add_filter( 'kayce_dr_resolve_price', $first, 10, 2 );
+	$engine->flush();
+	check( 'resolve filter overrides (priority)', $engine->catalog_price( wc_get_product( $b->get_id() ) )['price'], 45.0 );
+	remove_filter( 'kayce_dr_resolve_price', $first, 10 );
+
+	// ---- REST -------------------------------------------------------------
+	echo "\nREST\n";
+	wp_set_current_user( 0 );
+	$res = rest_do_request( new WP_REST_Request( 'GET', '/kayce-dr/v1/rules' ) );
+	check( 'anonymous GET rules -> 401', $res->get_status(), 401 );
+
+	$admins = get_users( array( 'role' => 'administrator', 'number' => 1 ) );
+	wp_set_current_user( $admins[0]->ID );
+	$req = new WP_REST_Request( 'PUT', '/kayce-dr/v1/rules' );
+	$req->set_body_params( array( 'rules' => array( rule( array( 'id' => 'viarest', 'title' => '<script>x</script>Ok' ) ) ) ) );
+	$res = rest_do_request( $req );
+	check( 'admin PUT rules -> 200', $res->get_status(), 200 );
+	check( 'REST sanitized title', $res->get_data()[0]['title'], 'Ok' );
+
+	$req = new WP_REST_Request( 'PUT', '/kayce-dr/v1/settings' );
+	$req->set_body_params( array( 'settings' => array( 'table_position' => 'evil', 'strategy' => 'zz_strategy', 'badge_text' => 'Save {percent}%' ) ) );
+	$res = rest_do_request( $req );
+	check( 'bad position -> default', $res->get_data()['table_position'], 'before_add_to_cart' );
+	check( 'unregistered strategy -> best', $res->get_data()['strategy'], 'best' );
+	check( 'badge text saved', $res->get_data()['badge_text'], 'Save {percent}%' );
+
+	$req = new WP_REST_Request( 'GET', '/kayce-dr/v1/search' );
+	$req->set_query_params( array( 'kind' => 'products', 'search' => 'KDR A' ) );
+	$found = wp_list_pluck( rest_do_request( $req )->get_data(), 'id' );
+	check( 'search finds product A', in_array( $a->get_id(), $found, true ) );
+
+	$req = new WP_REST_Request( 'GET', '/kayce-dr/v1/search' );
+	$req->set_query_params( array( 'kind' => 'categories', 'include' => array( $cat2['term_id'] ) ) );
+	check( 'category lookup by id', rest_do_request( $req )->get_data()[0]['id'], $cat2['term_id'] );
+
+	// ---- block ------------------------------------------------------------
+	echo "\nBLOCK\n";
+	check( 'block registered', WP_Block_Type_Registry::get_instance()->is_registered( 'kayce-dr/pricing-table' ) );
+	set_rules( array( rule( array( 'type' => 'bulk', 'config' => array( 'tiers' => array( array( 'min' => 3, 'type' => 'percent', 'value' => 5 ) ) ) ) ) ) );
+	$out = do_blocks( '<!-- wp:kayce-dr/pricing-table {"productId":' . $b->get_id() . ',"title":"Volume"} /-->' );
+	check( 'block renders table', false !== strpos( $out, 'kayce-dr-table' ) && false !== strpos( $out, 'Volume' ) );
+	check( 'block wrapper class', false !== strpos( $out, 'wp-block-kayce-dr-pricing-table' ) );
+} finally {
+	if ( function_exists( 'WC' ) && WC()->cart ) {
+		WC()->cart->empty_cart();
+	}
+	foreach ( $made_orders as $id ) {
+		$o = wc_get_order( $id );
+		if ( $o ) {
+			$o->delete( true );
+		}
+	}
+	foreach ( array_reverse( $made_posts ) as $id ) {
+		$p = wc_get_product( $id );
+		if ( $p ) {
+			$p->delete( true );
+		}
+	}
+	foreach ( $made_terms as $id ) {
+		wp_delete_term( $id, 'product_cat' );
+	}
+	null === $saved_rules ? delete_option( Rules_Repository::OPTION ) : update_option( Rules_Repository::OPTION, $saved_rules );
+	null === $saved_settings ? delete_option( Settings::OPTION ) : update_option( Settings::OPTION, $saved_settings );
+}
+
+printf( "\n%d passed, %d failed\n", $pass, $fail );
+exit( $fail ? 1 : 0 );

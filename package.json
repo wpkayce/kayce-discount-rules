@@ -1,0 +1,33 @@
+{
+	"name": "kayce-discount-rules",
+	"version": "1.0.0",
+	"description": "Bulk and tiered pricing, product and category discounts for WooCommerce.",
+	"author": "wpkayce",
+	"license": "GPL-2.0-or-later",
+	"private": true,
+	"scripts": {
+		"build": "wp-scripts build",
+		"start": "wp-scripts start",
+		"lint:js": "wp-scripts lint-js src",
+		"format": "wp-scripts format src",
+		"make-pot": "wp i18n make-pot . languages/kayce-discount-rules.pot --exclude=node_modules,build,tests,vendor",
+		"plugin-zip": "wp-scripts plugin-zip"
+	},
+	"files": [
+		"assets",
+		"build",
+		"includes",
+		"languages",
+		"src",
+		"templates",
+		"kayce-discount-rules.php",
+		"uninstall.php",
+		"readme.txt",
+		"package.json",
+		"webpack.config.js"
+	],
+	"devDependencies": {
+		"@wordpress/icons": "^10.32.0",
+		"@wordpress/scripts": "^30.0.0"
+	}
+}

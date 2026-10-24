@@ -1,0 +1,8 @@
+/.git
+/.github
+/node_modules
+/tests
+/.distignore
+/.gitignore
+/package-lock.json
+/.DS_Store
