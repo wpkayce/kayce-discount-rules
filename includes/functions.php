@@ -42,6 +42,6 @@ function kayce_dr_upgrade_url( $campaign = 'admin' ) {
 			'utm_medium'   => 'kayce-discount-rules',
 			'utm_campaign' => sanitize_key( $campaign ),
 		),
-		'https://wpkayce.io/plugins/'
+		'https://wpkayce.io/plugins/kayce-discount-rules/'
 	);
 }

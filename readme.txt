@@ -51,7 +51,7 @@ Kayce Discount Rules lets you run sales and quantity discounts in WooCommerce wi
 
 **Pro**
 
-[Kayce Discount Rules Pro](https://wpkayce.io/plugins/) adds Buy X Get Y, cart discounts, free gifts, conditions (cart subtotal, item count, user role, first order, date and time schedules), and control over how rules stack. Rules you create in the free plugin keep working when you add Pro.
+[Kayce Discount Rules Pro](https://wpkayce.io/plugins/kayce-discount-rules/) adds Buy X Get Y, cart discounts, free gifts, conditions (cart subtotal, item count, user role, first order, date and time schedules), and control over how rules stack. Rules you create in the free plugin keep working when you add Pro.
 
 == Installation ==
 

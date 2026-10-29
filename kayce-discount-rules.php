@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:          Kayce Discount Rules
- * Plugin URI:           https://wpkayce.io/plugins/
+ * Plugin URI:           https://wpkayce.io/plugins/kayce-discount-rules/
  * Description:          Bulk and tiered quantity pricing, percentage and fixed discounts by product or category, sale badges and pricing tables. Works with the Cart and Checkout blocks.
  * Version:              1.0.0
  * Author:               wpkayce
