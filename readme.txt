@@ -1,16 +1,18 @@
-=== Kayce Discount Rules ===
+=== Kayce Discount Rules – Dynamic & Tiered Pricing for WooCommerce ===
 Contributors: wpkayce
 Tags: woocommerce, discount, bulk pricing, tiered pricing, dynamic pricing
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Tiered and bulk pricing, scheduled sales and cart discounts for WooCommerce. No coupon codes. Live preview of every rule.
 
 == Description ==
+
+[Documentation](https://wpkayce.io/docs/kayce-discount-rules/) | [Plugin page](https://wpkayce.io/plugins/kayce-discount-rules/) | [Black Friday sale guide](https://wpkayce.io/woocommerce-black-friday-sale/) | [Support](https://wpkayce.io/support/?plugin=kayce-discount-rules)
 
 Kayce Discount Rules lets you run sales, tiered pricing and order discounts in WooCommerce without coupon codes. Customers see the discounted price in the shop, on the product page, and in the cart.
 
@@ -111,6 +113,15 @@ No. Everything runs on your own site.
 5. A cart discount with a minimum spend, start and end dates, and a live preview.
 
 == Changelog ==
+
+= 1.1.1 =
+* Renamed to Kayce Discount Rules – Dynamic & Tiered Pricing for WooCommerce. Your rules and settings are unchanged.
+* Added Documentation and Support links on the Plugins screen and the Discount Rules screen.
+* Performance: stores with no active rules now skip discount checks on prices, sale badges and cart messages, and the rule list is read once per page.
+* Uninstalling now also removes cached usage stats.
+* Security review: checked permissions, input handling and output escaping, with no problems found.
+* Translations: the note for translators on the "Add more" message now reaches them, and the translation template is updated.
+* Tested with WordPress 7.1 and WooCommerce 11.2 on PHP 8.1 to 8.4.
 
 = 1.1.0 =
 * New: schedule any rule with a start and end date and time.

@@ -78,7 +78,7 @@ class Display {
 	 * @return string
 	 */
 	public function price_html( $html, $product ) {
-		if ( ! $product instanceof \WC_Product || '' === $product->get_price( 'edit' ) ) {
+		if ( ! $product instanceof \WC_Product || '' === $product->get_price( 'edit' ) || ! $this->engine->active_rules() ) {
 			return $html;
 		}
 
@@ -177,7 +177,7 @@ class Display {
 	 * @return bool
 	 */
 	public function is_on_sale( $on_sale, $product ) {
-		if ( $on_sale || ! Settings::get( 'show_badge' ) || ! $product instanceof \WC_Product ) {
+		if ( $on_sale || ! Settings::get( 'show_badge' ) || ! $product instanceof \WC_Product || ! $this->engine->active_rules() ) {
 			return $on_sale;
 		}
 		return $this->rule_percent( $product ) > 0;

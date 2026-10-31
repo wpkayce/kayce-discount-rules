@@ -102,6 +102,11 @@
 	gap: 10px;
 }
 
+.kdr-header__link {
+	font-size: 13px;
+	white-space: nowrap;
+}
+
 .kdr-header__version {
 	font-size: 12px;
 	color: var(--kdr-muted);

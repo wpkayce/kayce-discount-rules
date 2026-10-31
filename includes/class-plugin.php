@@ -80,6 +80,7 @@ final class Plugin {
 		}
 
 		add_filter( 'plugin_action_links_' . plugin_basename( KAYCE_DR_FILE ), array( $this, 'action_links' ) );
+		add_filter( 'plugin_row_meta', array( $this, 'row_meta' ), 10, 2 );
 
 		/**
 		 * Fires once the free plugin is loaded. Add-ons hook in here.
@@ -118,6 +119,22 @@ final class Plugin {
 		 * Example: Rule_Types::register( new My_Type() ); Conditions::register( new My_Condition() );
 		 */
 		do_action( 'kayce_dr_register' );
+	}
+
+	/**
+	 * Documentation and support links under the plugin's description.
+	 *
+	 * @param string[] $links Existing links.
+	 * @param string   $file  Plugin file.
+	 * @return string[]
+	 */
+	public function row_meta( $links, $file ) {
+		if ( plugin_basename( KAYCE_DR_FILE ) !== $file ) {
+			return $links;
+		}
+		$links[] = '<a href="' . esc_url( KAYCE_DR_DOCS_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Documentation', 'kayce-discount-rules' ) . '</a>';
+		$links[] = '<a href="' . esc_url( KAYCE_DR_SUPPORT_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Support', 'kayce-discount-rules' ) . '</a>';
+		return $links;
 	}
 
 	/**

@@ -140,6 +140,22 @@ function App() {
 							{ boot.version }
 						</span>
 					) }
+					<a
+						className="kdr-header__link"
+						href={ boot.docsUrl }
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{ __( 'Documentation', 'kayce-discount-rules' ) }
+					</a>
+					<a
+						className="kdr-header__link"
+						href={ boot.supportUrl }
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{ __( 'Support', 'kayce-discount-rules' ) }
+					</a>
 				</div>
 				{ ! boot.isPro && (
 					<Button

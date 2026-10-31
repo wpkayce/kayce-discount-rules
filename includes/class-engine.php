@@ -38,6 +38,13 @@ class Engine {
 	private $catalog_cache = array();
 
 	/**
+	 * Active rules for this request.
+	 *
+	 * @var array[]|null
+	 */
+	private $active_cache = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Rules_Repository $repository Rule storage.
@@ -62,7 +69,10 @@ class Engine {
 	 * @return array[]
 	 */
 	public function active_rules() {
-		return array_values(
+		if ( null !== $this->active_cache ) {
+			return $this->active_cache;
+		}
+		$rules = array_values(
 			array_filter(
 				$this->repository->enabled(),
 				static function ( $rule ) {
@@ -70,6 +80,11 @@ class Engine {
 				}
 			)
 		);
+		// Rule types register on init; a list read before then may be incomplete.
+		if ( did_action( 'kayce_dr_register' ) ) {
+			$this->active_cache = $rules;
+		}
+		return $rules;
 	}
 
 	/**
@@ -598,6 +613,7 @@ class Engine {
 	 */
 	public function flush() {
 		$this->catalog_cache = array();
+		$this->active_cache  = null;
 		$this->repository->flush();
 	}
 }

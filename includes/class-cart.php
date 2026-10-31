@@ -91,7 +91,7 @@ class Cart {
 	 * @return array
 	 */
 	public function offer_item_data( $data, $item ) {
-		if ( ! Settings::get( 'show_offers' ) || empty( $item['key'] ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
+		if ( ! Settings::get( 'show_offers' ) || empty( $item['key'] ) || ! function_exists( 'WC' ) || ! WC()->cart || ! $this->engine->active_rules() ) {
 			return $data;
 		}
 		$cart = WC()->cart;

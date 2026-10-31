@@ -48,8 +48,7 @@ defined( 'ABSPATH' ) || exit;
 			</tbody>
 		</table>
 		<?php if ( ! empty( $show_offer ) ) : ?>
-			<?php /* translators: {quantity} and {discount} are placeholders; keep them as they are. */ ?>
-			<p class="kayce-dr-offer" hidden data-template="<?php esc_attr_e( 'Add {quantity} more to get {discount}', 'kayce-discount-rules' ); ?>"></p>
+			<p class="kayce-dr-offer" hidden data-template="<?php /* translators: Keep {quantity} and {discount} as they are; the page fills them in. */ esc_attr_e( 'Add {quantity} more to get {discount}', 'kayce-discount-rules' ); ?>"></p>
 		<?php endif; ?>
 	<?php endforeach; ?>
 </div>

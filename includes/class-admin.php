@@ -116,6 +116,8 @@ class Admin {
 			'positions'  => $positions,
 			'isPro'      => kayce_dr_is_pro(),
 			'upgradeUrl' => kayce_dr_upgrade_url( 'rules-screen' ),
+			'docsUrl'    => KAYCE_DR_DOCS_URL,
+			'supportUrl' => KAYCE_DR_SUPPORT_URL,
 			'stats'      => Stats::get(),
 			'version'    => KAYCE_DR_VERSION,
 			'currency'   => array(
