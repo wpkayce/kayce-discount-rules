@@ -98,6 +98,17 @@ abstract class Rule_Type {
 	public function apply_to_cart( array $rule, $cart, array $matching_keys ) {}
 
 	/**
+	 * Message telling the shopper how to qualify for a cart-level discount.
+	 *
+	 * @param array    $rule Rule.
+	 * @param \WC_Cart $cart Cart.
+	 * @return string Empty when there is nothing to say.
+	 */
+	public function cart_offer( array $rule, $cart ) {
+		return '';
+	}
+
+	/**
 	 * Quantity tiers for the pricing table: list of { min, max, type, value }.
 	 *
 	 * @param array $rule Rule.

@@ -110,6 +110,12 @@ class Engine {
 			case 'categories':
 				$match = (bool) array_intersect( $terms, $filter['categories'] );
 				break;
+			case 'tags':
+				$match = (bool) array_intersect( wc_get_product_term_ids( $parent_id, 'product_tag' ), $filter['tags'] );
+				break;
+			case 'brands':
+				$match = (bool) array_intersect( wc_get_product_term_ids( $parent_id, 'product_brand' ), $filter['brands'] );
+				break;
 			default:
 				$match = true;
 		}
@@ -441,6 +447,120 @@ class Engine {
 		return $this->prices->contains( $product )
 			? (float) $this->prices[ $product ]['base']
 			: (float) $product->get_price( 'edit' );
+	}
+
+	/**
+	 * Cart subtotal before rule discounts. Lines rules leave alone, like free
+	 * gifts, do not count.
+	 *
+	 * @param \WC_Cart $cart Cart.
+	 * @return float
+	 */
+	public function cart_subtotal( $cart ) {
+		$total = 0.0;
+		foreach ( $this->priced_items( $cart ) as $item ) {
+			$total += $this->base_price( $item['data'] ) * (int) $item['quantity'];
+		}
+		return $total;
+	}
+
+	/**
+	 * The next quantity tier that would beat a cart line's current price.
+	 *
+	 * @param \WC_Cart $cart Cart.
+	 * @param string   $key  Cart item key.
+	 * @return array|null { needed: int, tier: array }.
+	 */
+	public function next_tier( $cart, $key ) {
+		$items = $this->priced_items( $cart );
+		if ( ! isset( $items[ $key ] ) ) {
+			return null;
+		}
+
+		$product = $items[ $key ]['data'];
+		$base    = $this->base_price( $product );
+		$current = (float) $product->get_price( 'edit' );
+		$best    = null;
+
+		foreach ( $this->active_rules() as $rule ) {
+			$type  = Rule_Types::get( $rule['type'] );
+			$tiers = $type->tiers( $rule );
+			if ( ! $tiers || ! $this->matches_product( $rule, $product ) || ! $this->conditions_met( $rule, array( 'cart' => $cart ) ) ) {
+				continue;
+			}
+
+			$keys = array();
+			foreach ( $items as $other => $item ) {
+				if ( $this->matches_product( $rule, $item['data'] ) ) {
+					$keys[] = $other;
+				}
+			}
+			$quantity = $this->counted_quantity( $type->count_mode( $rule ), $key, $keys, $items );
+
+			foreach ( $tiers as $tier ) {
+				if ( $tier['min'] <= $quantity ) {
+					continue;
+				}
+				$price = Rule_Type::discount( $base, $tier['type'], $tier['value'] );
+				if ( null === $price || $price >= $current - 0.000001 ) {
+					continue;
+				}
+				$needed = $tier['min'] - $quantity;
+				if ( ! $best || $needed < $best['needed'] ) {
+					$best = array(
+						'needed' => $needed,
+						'tier'   => $tier,
+					);
+				}
+				break;
+			}
+		}
+		return $best;
+	}
+
+	/**
+	 * Message for the first cart-level discount the cart can still qualify for.
+	 *
+	 * @param \WC_Cart $cart Cart.
+	 * @return string Empty when there is none.
+	 */
+	public function cart_offer( $cart ) {
+		$items = $this->priced_items( $cart );
+		foreach ( $this->active_rules() as $rule ) {
+			if ( ! $this->conditions_met( $rule, array( 'cart' => $cart ) ) ) {
+				continue;
+			}
+			foreach ( $items as $item ) {
+				if ( $this->matches_product( $rule, $item['data'] ) ) {
+					$message = Rule_Types::get( $rule['type'] )->cart_offer( $rule, $cart );
+					if ( '' !== $message ) {
+						return $message;
+					}
+					break;
+				}
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Cart lines rules can price.
+	 *
+	 * @param \WC_Cart $cart Cart.
+	 * @return array[] Cart items by key.
+	 */
+	public function priced_items( $cart ) {
+		$items = array();
+		foreach ( $cart->get_cart() as $key => $item ) {
+			if ( empty( $item['data'] ) || ! $item['data'] instanceof \WC_Product ) {
+				continue;
+			}
+			/** This filter is documented in includes/class-engine.php */
+			if ( ! apply_filters( 'kayce_dr_skip_cart_item', false, $item, $key ) ) {
+				$items[ $key ] = $item;
+			}
+		}
+		return $items;
 	}
 
 	/**

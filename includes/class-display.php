@@ -290,6 +290,7 @@ class Display {
 				'product'    => $product,
 				'tables'     => $tables,
 				'title'      => isset( $args['title'] ) ? $args['title'] : Settings::get( 'table_title' ),
+				'show_offer' => (bool) Settings::get( 'show_offers' ),
 				'show_price' => $show_price,
 			),
 			'kayce-discount-rules/',

@@ -16,11 +16,13 @@ import { displayShortcut } from '@wordpress/keycodes';
 
 import EntityTokens from './EntityTokens';
 import Preview from './Preview';
-import { ProductEditor, BulkEditor } from './TypeEditors';
+import SchedulePanel from './SchedulePanel';
+import { ProductEditor, BulkEditor, CartEditor } from './TypeEditors';
 import { OptionCards, Pill, Step, TypeIcon } from './ui';
 import { useToast } from '../notices';
 import {
 	boot,
+	conditionsAvailable,
 	isTypeAvailable,
 	saveRules,
 	typeLabel,
@@ -40,6 +42,7 @@ const typeEditors = () =>
 	applyFilters( 'kayceDR.typeEditors', {
 		product: ProductEditor,
 		bulk: BulkEditor,
+		cart: CartEditor,
 	} );
 
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
@@ -308,6 +311,31 @@ export default function RuleEditor( {
 										'kayce-discount-rules'
 									),
 								},
+								{
+									value: 'tags',
+									icon: tag,
+									label: __( 'Tags', 'kayce-discount-rules' ),
+									description: __(
+										'Products with these tags',
+										'kayce-discount-rules'
+									),
+								},
+								...( boot.hasBrands
+									? [
+											{
+												value: 'brands',
+												icon: store,
+												label: __(
+													'Brands',
+													'kayce-discount-rules'
+												),
+												description: __(
+													'Products from these brands',
+													'kayce-discount-rules'
+												),
+											},
+										  ]
+									: [] ),
 							] }
 						/>
 						{ rule.filter.scope === 'products' && (
@@ -327,6 +355,32 @@ export default function RuleEditor( {
 								}
 								onResolve={ ( items ) =>
 									setSample( items[ 0 ] || null )
+								}
+							/>
+						) }
+						{ rule.filter.scope === 'tags' && (
+							<EntityTokens
+								kind="tags"
+								label={ __( 'Tags', 'kayce-discount-rules' ) }
+								help={ __(
+									'Start typing a tag name.',
+									'kayce-discount-rules'
+								) }
+								value={ rule.filter.tags }
+								onChange={ ( tags ) => setFilter( { tags } ) }
+							/>
+						) }
+						{ rule.filter.scope === 'brands' && (
+							<EntityTokens
+								kind="brands"
+								label={ __( 'Brands', 'kayce-discount-rules' ) }
+								help={ __(
+									'Start typing a brand name.',
+									'kayce-discount-rules'
+								) }
+								value={ rule.filter.brands }
+								onChange={ ( brands ) =>
+									setFilter( { brands } )
 								}
 							/>
 						) }
@@ -445,12 +499,22 @@ export default function RuleEditor( {
 
 					<Step
 						step={ 3 }
-						locked={ ! ConditionsPanel }
-						title={ __( 'Who and when?', 'kayce-discount-rules' ) }
-						subtitle={ __(
-							'Limit the rule to certain customers, carts or dates.',
-							'kayce-discount-rules'
-						) }
+						title={
+							ConditionsPanel
+								? __( 'Who and when?', 'kayce-discount-rules' )
+								: __( 'When?', 'kayce-discount-rules' )
+						}
+						subtitle={
+							ConditionsPanel
+								? __(
+										'Limit the rule to certain customers, carts or dates.',
+										'kayce-discount-rules'
+								  )
+								: __(
+										'Run the rule between two dates.',
+										'kayce-discount-rules'
+								  )
+						}
 					>
 						{ ConditionsPanel ? (
 							<ConditionsPanel
@@ -462,7 +526,13 @@ export default function RuleEditor( {
 							/>
 						) : (
 							<div className="kdr-locked">
-								{ rule.conditions.length > 0 && (
+								<SchedulePanel
+									conditions={ rule.conditions }
+									onChange={ ( conditions ) =>
+										set( { conditions } )
+									}
+								/>
+								{ ! conditionsAvailable( rule ) && (
 									<Notice
 										status="warning"
 										isDismissible={ false }
@@ -484,12 +554,6 @@ export default function RuleEditor( {
 										</span>
 									) ) }
 								</div>
-								<p className="kdr-muted">
-									{ __(
-										'Without conditions, the rule applies to every customer, all the time.',
-										'kayce-discount-rules'
-									) }
-								</p>
 								<Button
 									variant="secondary"
 									href={ boot.upgradeUrl }
@@ -505,51 +569,53 @@ export default function RuleEditor( {
 						) }
 					</Step>
 
-					<Step
-						step={ 4 }
-						title={ __(
-							'On your storefront',
-							'kayce-discount-rules'
-						) }
-						subtitle={ __(
-							'How shoppers notice the deal.',
-							'kayce-discount-rules'
-						) }
-					>
-						<ToggleControl
-							__nextHasNoMarginBottom
-							label={ __(
-								'Show a sale badge on discounted products',
+					{ rule.type !== 'cart' && (
+						<Step
+							step={ 4 }
+							title={ __(
+								'On your storefront',
 								'kayce-discount-rules'
 							) }
-							help={
-								settings.show_badge
-									? undefined
-									: __(
-											'Badges are turned off for the whole store in Settings.',
-											'kayce-discount-rules'
-									  )
-							}
-							checked={ rule.badge }
-							onChange={ ( badge ) => set( { badge } ) }
-						/>
-						{ rule.type === 'bulk' && (
-							<TextControl
-								__next40pxDefaultSize
+							subtitle={ __(
+								'How shoppers notice the deal.',
+								'kayce-discount-rules'
+							) }
+						>
+							<ToggleControl
 								__nextHasNoMarginBottom
 								label={ __(
-									'Pricing table caption (optional)',
+									'Show a sale badge on discounted products',
 									'kayce-discount-rules'
 								) }
-								placeholder={ __(
-									'e.g. Multipack savings',
-									'kayce-discount-rules'
-								) }
-								value={ rule.label }
-								onChange={ ( label ) => set( { label } ) }
+								help={
+									settings.show_badge
+										? undefined
+										: __(
+												'Badges are turned off for the whole store in Settings.',
+												'kayce-discount-rules'
+										  )
+								}
+								checked={ rule.badge }
+								onChange={ ( badge ) => set( { badge } ) }
 							/>
-						) }
-					</Step>
+							{ rule.type === 'bulk' && (
+								<TextControl
+									__next40pxDefaultSize
+									__nextHasNoMarginBottom
+									label={ __(
+										'Pricing table caption (optional)',
+										'kayce-discount-rules'
+									) }
+									placeholder={ __(
+										'e.g. Multipack savings',
+										'kayce-discount-rules'
+									) }
+									value={ rule.label }
+									onChange={ ( label ) => set( { label } ) }
+								/>
+							) }
+						</Step>
+					) }
 				</div>
 
 				<div className="kdr-editor__side">

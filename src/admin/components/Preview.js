@@ -4,6 +4,7 @@ import { applyFilters } from '@wordpress/hooks';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { plus, lineSolid, seen } from '@wordpress/icons';
 
+import CartPreview from './CartPreview';
 import { AffixNumber } from './ui';
 import {
 	boot,
@@ -42,7 +43,9 @@ export default function Preview( { rule, settings, sample } ) {
 	 * @param {Object} rule     Rule.
 	 * @param {Object} settings Settings.
 	 */
-	const custom = applyFilters( 'kayceDR.preview', null, rule, settings );
+	const custom =
+		applyFilters( 'kayceDR.preview', null, rule, settings ) ||
+		( rule.type === 'cart' ? <CartPreview rule={ rule } /> : null );
 	if ( custom ) {
 		return (
 			<aside

@@ -29,6 +29,13 @@ final class Plugin {
 	private $engine = null;
 
 	/**
+	 * Cart discounts for the current calculation.
+	 *
+	 * @var Cart_Fees|null
+	 */
+	private $cart_fees = null;
+
+	/**
 	 * Whether boot() already ran.
 	 *
 	 * @var bool
@@ -58,6 +65,9 @@ final class Plugin {
 
 		add_action( 'init', array( $this, 'register_types' ), 5 );
 
+		$this->cart_fees = new Cart_Fees();
+		$this->cart_fees->register();
+
 		( new Cart( $this->engine() ) )->register();
 		( new Display( $this->engine() ) )->register();
 		( new Rest() )->register();
@@ -66,6 +76,7 @@ final class Plugin {
 
 		if ( is_admin() ) {
 			( new Admin() )->register();
+			( new Review_Prompt() )->register();
 		}
 
 		add_filter( 'plugin_action_links_' . plugin_basename( KAYCE_DR_FILE ), array( $this, 'action_links' ) );
@@ -97,6 +108,9 @@ final class Plugin {
 	public function register_types() {
 		Rule_Types::register( new Rule_Types\Product_Adjustment() );
 		Rule_Types::register( new Rule_Types\Bulk_Pricing() );
+		Rule_Types::register( new Rule_Types\Cart_Discount( $this->cart_fees ) );
+
+		Conditions::register( new Conditions\Schedule() );
 
 		/**
 		 * Register additional rule types and conditions.

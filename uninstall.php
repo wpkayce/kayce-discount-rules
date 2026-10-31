@@ -11,3 +11,4 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 delete_option( 'kayce_dr_rules' );
 delete_option( 'kayce_dr_settings' );
+delete_option( 'kayce_dr_review_dismissed' );

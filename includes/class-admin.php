@@ -126,17 +126,14 @@ class Admin {
 				'thousand'  => wc_get_price_thousand_separator(),
 			),
 			'productsUrl' => admin_url( 'edit.php?post_type=product' ),
+			'hasBrands'  => taxonomy_exists( 'product_brand' ),
+			'timezone'   => wp_timezone_string(),
 			// What Pro adds, shown as locked cards in the free plugin.
 			'proTypes'   => array(
 				array(
 					'id'          => 'bogo',
 					'label'       => __( 'Buy X get Y', 'kayce-discount-rules' ),
 					'description' => __( 'Buy 2 get 1 free, buy 3 get 50% off the cheapest.', 'kayce-discount-rules' ),
-				),
-				array(
-					'id'          => 'cart',
-					'label'       => __( 'Cart discount', 'kayce-discount-rules' ),
-					'description' => __( 'Take a percentage or amount off the whole cart.', 'kayce-discount-rules' ),
 				),
 				array(
 					'id'          => 'free_gift',
@@ -149,7 +146,7 @@ class Admin {
 				__( 'Cart item count', 'kayce-discount-rules' ),
 				__( 'User role', 'kayce-discount-rules' ),
 				__( 'First order', 'kayce-discount-rules' ),
-				__( 'Date and time schedule', 'kayce-discount-rules' ),
+				__( 'Weekday and time-of-day schedules', 'kayce-discount-rules' ),
 			),
 		);
 	}

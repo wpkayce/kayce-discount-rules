@@ -103,7 +103,7 @@ class Rest {
 				'args'                => array(
 					'kind'    => array(
 						'type'     => 'string',
-						'enum'     => array( 'products', 'categories' ),
+						'enum'     => array( 'products', 'categories', 'tags', 'brands' ),
 						'required' => true,
 					),
 					'search'  => array(
@@ -170,7 +170,7 @@ class Rest {
 	}
 
 	/**
-	 * GET /search — products or categories by name, or by ID via `include`.
+	 * GET /search — products or terms by name, or by ID via `include`.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response
@@ -180,9 +180,16 @@ class Rest {
 		$search  = (string) $request->get_param( 'search' );
 		$out     = array();
 
-		if ( 'categories' === $request->get_param( 'kind' ) ) {
+		$taxonomies = array(
+			'categories' => 'product_cat',
+			'tags'       => 'product_tag',
+			'brands'     => 'product_brand',
+		);
+		$kind       = $request->get_param( 'kind' );
+
+		if ( isset( $taxonomies[ $kind ] ) ) {
 			$args = array(
-				'taxonomy'   => 'product_cat',
+				'taxonomy'   => $taxonomies[ $kind ],
 				'hide_empty' => false,
 				'number'     => 20,
 			);

@@ -1,5 +1,6 @@
 /**
- * Highlights the pricing-table row that matches the quantity field.
+ * Highlights the pricing-table row that matches the quantity field and says
+ * how many more items reach the next tier.
  */
 ( function () {
 	function sync( input ) {
@@ -11,6 +12,20 @@
 			var min = parseInt( row.dataset.min, 10 ) || 1;
 			var max = parseInt( row.dataset.max, 10 ) || 0;
 			row.classList.toggle( 'is-active', qty >= min && ( ! max || qty <= max ) );
+		} );
+
+		scope.querySelectorAll( '.kayce-dr-offer' ).forEach( function ( offer ) {
+			var table = offer.previousElementSibling;
+			var next = table && Array.prototype.find.call( table.querySelectorAll( 'tbody tr' ), function ( row ) {
+				return ( parseInt( row.dataset.min, 10 ) || 1 ) > qty;
+			} );
+
+			offer.hidden = ! next;
+			if ( next ) {
+				offer.textContent = offer.dataset.template
+					.replace( '{quantity}', parseInt( next.dataset.min, 10 ) - qty )
+					.replace( '{discount}', next.dataset.discount );
+			}
 		} );
 	}
 

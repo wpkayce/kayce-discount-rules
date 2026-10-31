@@ -369,6 +369,131 @@ try {
 	$out = do_blocks( '<!-- wp:kayce-dr/pricing-table {"productId":' . $b->get_id() . ',"title":"Volume"} /-->' );
 	check( 'block renders table', false !== strpos( $out, 'kayce-dr-table' ) && false !== strpos( $out, 'Volume' ) );
 	check( 'block wrapper class', false !== strpos( $out, 'wp-block-kayce-dr-pricing-table' ) );
+
+	// ---- Date schedule ----------------------------------------------------
+	echo "\nDATE SCHEDULE\n";
+	$free_schedule = new Kayce\DiscountRules\Conditions\Schedule();
+	Kayce\DiscountRules\Conditions\Schedule::$now = new DateTimeImmutable( '2026-11-28 12:00:00', wp_timezone() );
+	$sched = static function ( array $raw ) use ( $free_schedule ) {
+		return $free_schedule->matches( $free_schedule->sanitize( $raw ), array() );
+	};
+	check( 'schedule: inside the range', $sched( array( 'from' => '2026-11-27T00:00', 'to' => '2026-11-30T23:59' ) ) );
+	check( 'schedule: before the start', $sched( array( 'from' => '2026-11-29T00:00' ) ), false );
+	check( 'schedule: after the end', $sched( array( 'to' => '2026-11-27T23:59' ) ), false );
+	check( 'schedule: end date without time is inclusive', $sched( array( 'to' => '2026-11-28' ) ) );
+	check( 'schedule: no dates always matches', $sched( array() ) );
+	check( 'schedule: weekdays need Pro (fail closed)', $sched( array( 'days' => array( 6 ) ) ), false );
+	check( 'schedule: daily time needs Pro (fail closed)', $sched( array( 'time_from' => '09:00' ) ), false );
+	$clean = $free_schedule->sanitize( array( 'from' => 'soon', 'days' => array( 9, 3 ), 'time_to' => '25:00' ) );
+	check( 'schedule sanitize: bad date dropped', $clean['from'], '' );
+	check( 'schedule sanitize: Pro days kept for later', $clean['days'], array( 3 ) );
+
+	$sched_product = new WC_Product_Simple();
+	$sched_product->set_name( 'KDR sched' );
+	$sched_product->set_regular_price( '100' );
+	$sched_product->save();
+	$made_posts[] = $sched_product->get_id();
+	$conditions   = array( array( 'type' => 'schedule', 'from' => '2026-11-27T00:00', 'to' => '2026-11-30T23:59' ) );
+	set_rules( array( array( 'id' => 'sched', 'title' => 'S', 'enabled' => true, 'type' => 'product', 'filter' => array( 'scope' => 'all' ), 'config' => array( 'type' => 'percent', 'value' => 25 ), 'conditions' => $conditions ) ) );
+	$got = $engine->catalog_price( wc_get_product( $sched_product->get_id() ) );
+	check( 'scheduled rule prices during the sale', $got ? $got['price'] : null, 75.0 );
+	Kayce\DiscountRules\Conditions\Schedule::$now = new DateTimeImmutable( '2026-12-01 00:00:00', wp_timezone() );
+	$engine->flush();
+	check( 'scheduled rule stops after the sale', $engine->catalog_price( wc_get_product( $sched_product->get_id() ) ), null );
+	Kayce\DiscountRules\Conditions\Schedule::$now = null;
+
+	// ---- Cart discount ----------------------------------------------------
+	echo "\nCART DISCOUNT\n";
+	check( 'cart type registered', null !== Kayce\DiscountRules\Rule_Types::get( 'cart' ) );
+	Settings::save( array_merge( Settings::all(), array( 'show_offers' => true ) ) );
+	wc_load_cart();
+	$cart = WC()->cart;
+	$cart->empty_cart();
+	set_rules( array( array( 'id' => 'spend', 'title' => 'Spend', 'enabled' => true, 'type' => 'cart', 'filter' => array( 'scope' => 'all' ), 'config' => array( 'type' => 'percent', 'value' => 10, 'label' => 'Order discount', 'min_subtotal' => 200 ) ) ) );
+	$line = $cart->add_to_cart( $sched_product->get_id(), 1 );
+	$cart->calculate_totals();
+	$fee_sum = static function () use ( $cart ) {
+		return array_sum( wp_list_pluck( $cart->get_fees(), 'total' ) );
+	};
+	check( 'below the minimum: no discount', (float) $fee_sum(), 0.0 );
+	$offer = kayce_dr_engine()->cart_offer( $cart );
+	check( 'below the minimum: offer names the gap', false !== strpos( $offer, '100.00' ) && false !== strpos( $offer, '10% off' ) );
+	$data = apply_filters( 'woocommerce_get_item_data', array(), $cart->get_cart()[ $line ] );
+	check( 'offer shows under the first cart line', false !== strpos( wp_json_encode( $data ), 'Spend' ) );
+	$cart->set_quantity( $line, 2 );
+	check( 'at the minimum: 10% off', (float) $fee_sum(), -20.0 );
+	check( 'at the minimum: total 180', (float) $cart->get_total( 'edit' ), 180.0 );
+	check( 'at the minimum: no more offer', kayce_dr_engine()->cart_offer( $cart ), '' );
+	check( 'fee named from the rule', array_values( wp_list_pluck( $cart->get_fees(), 'name' ) )[0], 'Order discount' );
+	check( 'savings include the fee', Kayce\DiscountRules\Cart::savings( $cart ), 20.0 );
+
+	$fee_order     = wc_create_order();
+	$made_orders[] = $fee_order->get_id();
+	WC()->checkout()->create_order_fee_lines( $fee_order, $cart );
+	$fee_order->set_status( 'completed' );
+	$fee_order->calculate_totals( false );
+	$fee_order->save();
+	$fee_items = $fee_order->get_fees();
+	check( 'order fee line records the rule', reset( $fee_items )->get_meta( '_kayce_dr_rule_id' ), 'spend' );
+	Kayce\DiscountRules\Stats::flush();
+	$stats = Kayce\DiscountRules\Stats::get();
+	check( 'stats count the cart discount', isset( $stats['rules']['spend'] ) ? $stats['rules']['spend']['savings'] : null, 20.0 );
+
+	// ---- Tags and brands --------------------------------------------------
+	echo "\nTAGS AND BRANDS\n";
+	$tag_term = wp_insert_term( 'kdr-test-tag', 'product_tag' );
+	$other    = wp_insert_term( 'kdr-other-tag', 'product_tag' );
+	wp_set_object_terms( $sched_product->get_id(), array( $tag_term['term_id'] ), 'product_tag' );
+	$tag_rule = static function ( $id ) {
+		return array( 'id' => 't', 'title' => 'T', 'enabled' => true, 'type' => 'product', 'filter' => array( 'scope' => 'tags', 'tags' => array( $id ) ), 'config' => array( 'type' => 'percent', 'value' => 10 ) );
+	};
+	set_rules( array( $tag_rule( $tag_term['term_id'] ) ) );
+	check( 'tag rule keeps its scope', $repo->all()[0]['filter']['scope'], 'tags' );
+	check( 'tag rule matches', $engine->matches_product( $repo->all()[0], wc_get_product( $sched_product->get_id() ) ) );
+	set_rules( array( $tag_rule( $other['term_id'] ) ) );
+	check( 'other tag does not match', $engine->matches_product( $repo->all()[0], wc_get_product( $sched_product->get_id() ) ), false );
+	if ( taxonomy_exists( 'product_brand' ) ) {
+		$brand = wp_insert_term( 'kdr-test-brand', 'product_brand' );
+		wp_set_object_terms( $sched_product->get_id(), array( $brand['term_id'] ), 'product_brand' );
+		set_rules( array( array( 'id' => 'b', 'title' => 'B', 'enabled' => true, 'type' => 'product', 'filter' => array( 'scope' => 'brands', 'brands' => array( $brand['term_id'] ) ), 'config' => array( 'type' => 'percent', 'value' => 10 ) ) ) );
+		check( 'brand rule matches', $engine->matches_product( $repo->all()[0], wc_get_product( $sched_product->get_id() ) ) );
+		wp_delete_term( $brand['term_id'], 'product_brand' );
+	}
+	wp_delete_term( $tag_term['term_id'], 'product_tag' );
+	wp_delete_term( $other['term_id'], 'product_tag' );
+
+	// ---- "Add more" offers ------------------------------------------------
+	echo "\nOFFERS\n";
+	$cart->empty_cart();
+	set_rules( array( array( 'id' => 'tiers', 'title' => 'T', 'enabled' => true, 'type' => 'bulk', 'filter' => array( 'scope' => 'all' ), 'config' => array( 'count' => 'product', 'tiers' => array( array( 'min' => 3, 'max' => 5, 'type' => 'percent', 'value' => 10 ), array( 'min' => 6, 'max' => 0, 'type' => 'percent', 'value' => 20 ) ) ) ) ) );
+	$line = $cart->add_to_cart( $sched_product->get_id(), 1 );
+	$cart->calculate_totals();
+	$next = $engine->next_tier( $cart, $line );
+	check( 'qty 1: 2 more for the first tier', $next ? $next['needed'] : null, 2 );
+	$cart->set_quantity( $line, 4 );
+	$next = $engine->next_tier( $cart, $line );
+	check( 'qty 4: 2 more for the second tier', $next ? $next['needed'] : null, 2 );
+	check( 'qty 4: next tier is 20%', $next ? (float) $next['tier']['value'] : null, 20.0 );
+	$data = apply_filters( 'woocommerce_get_item_data', array(), $cart->get_cart()[ $line ] );
+	check( 'cart line says add 2 more', false !== strpos( wp_json_encode( $data ), 'Add 2 more to get 20% off' ) );
+	$cart->set_quantity( $line, 6 );
+	check( 'top tier: no offer', $engine->next_tier( $cart, $line ), null );
+	$cart->set_quantity( $line, 1 );
+	set_rules(
+		array(
+			array( 'id' => 'tiers', 'title' => 'T', 'enabled' => true, 'type' => 'bulk', 'filter' => array( 'scope' => 'all' ), 'config' => array( 'count' => 'product', 'tiers' => array( array( 'min' => 3, 'max' => 0, 'type' => 'percent', 'value' => 10 ) ) ) ),
+			array( 'id' => 'sale', 'title' => 'Sale', 'enabled' => true, 'type' => 'product', 'filter' => array( 'scope' => 'all' ), 'config' => array( 'type' => 'percent', 'value' => 30 ) ),
+		)
+	);
+	$cart->calculate_totals();
+	check( 'no offer when a tier would not beat the current price', $engine->next_tier( $cart, $line ), null );
+	$saved_offers = Settings::all();
+	Settings::save( array_merge( $saved_offers, array( 'show_offers' => false ) ) );
+	set_rules( array( array( 'id' => 'tiers', 'title' => 'T', 'enabled' => true, 'type' => 'bulk', 'filter' => array( 'scope' => 'all' ), 'config' => array( 'count' => 'product', 'tiers' => array( array( 'min' => 3, 'max' => 0, 'type' => 'percent', 'value' => 10 ) ) ) ) ) );
+	$cart->calculate_totals();
+	check( 'setting off: no offer in the cart', apply_filters( 'woocommerce_get_item_data', array(), $cart->get_cart()[ $line ] ), array() );
+	Settings::save( $saved_offers );
+	$cart->empty_cart();
 } finally {
 	if ( function_exists( 'WC' ) && WC()->cart ) {
 		WC()->cart->empty_cart();

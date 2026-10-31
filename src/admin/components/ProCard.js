@@ -12,7 +12,7 @@ export default function ProCard() {
 			'kayce-discount-rules'
 		),
 		__(
-			'Scheduled sales with start and end dates',
+			'Sales on chosen weekdays and times of day',
 			'kayce-discount-rules'
 		),
 		__(

@@ -206,6 +206,19 @@ export default function SettingsScreen( { settings, setSettings } ) {
 							set( { show_cart_savings } )
 						}
 					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Tell shoppers how to reach the next discount',
+							'kayce-discount-rules'
+						) }
+						help={ __(
+							'“Add 2 more to get 15% off” on product pages and in the cart.',
+							'kayce-discount-rules'
+						) }
+						checked={ !! draft.show_offers }
+						onChange={ ( show_offers ) => set( { show_offers } ) }
+					/>
 				</section>
 
 				<section className="kdr-card">

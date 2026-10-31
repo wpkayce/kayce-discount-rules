@@ -126,9 +126,23 @@ export const isTypeAvailable = ( id ) =>
 	boot.types.some( ( t ) => t.id === id );
 
 export const conditionsAvailable = ( rule ) =>
-	( rule.conditions || [] ).every( ( c ) =>
-		boot.conditions.some( ( known ) => known.id === c.type )
+	( rule.conditions || [] ).every(
+		( c ) =>
+			boot.conditions.some( ( known ) => known.id === c.type ) &&
+			( boot.isPro || ! usesProSchedule( c ) )
 	);
+
+/**
+ * Whether a schedule uses weekdays or daily times, which need Pro.
+ *
+ * @param {Object} condition Condition.
+ * @return {boolean} Whether it does.
+ */
+const usesProSchedule = ( condition ) =>
+	condition.type === 'schedule' &&
+	( ( condition.days || [] ).length > 0 ||
+		!! condition.time_from ||
+		!! condition.time_to );
 
 export const isLocked = ( rule ) =>
 	! isTypeAvailable( rule.type ) || ! conditionsAvailable( rule );
@@ -256,7 +270,58 @@ export const scopeSummary = ( filter = {} ) => {
 			count
 		);
 	}
+	if ( filter.scope === 'tags' ) {
+		const count = ( filter.tags || [] ).length;
+		return sprintf(
+			/* translators: %d: number of tags */
+			_n( '%d tag', '%d tags', count, 'kayce-discount-rules' ),
+			count
+		);
+	}
+	if ( filter.scope === 'brands' ) {
+		const count = ( filter.brands || [] ).length;
+		return sprintf(
+			/* translators: %d: number of brands */
+			_n( '%d brand', '%d brands', count, 'kayce-discount-rules' ),
+			count
+		);
+	}
 	return __( 'All products', 'kayce-discount-rules' );
+};
+
+const shortDate = ( value ) => ( value ? value.replace( 'T', ' ' ) : '' );
+
+/**
+ * One-line summary of a rule's start and end dates.
+ *
+ * @param {Object} condition Schedule condition.
+ * @return {string} Summary; empty without dates.
+ */
+export const scheduleSummary = ( condition ) => {
+	const { from, to } = condition;
+	if ( from && to ) {
+		return sprintf(
+			/* translators: 1: start date, 2: end date */
+			__( '%1$s to %2$s', 'kayce-discount-rules' ),
+			shortDate( from ),
+			shortDate( to )
+		);
+	}
+	if ( from ) {
+		return sprintf(
+			/* translators: %s: start date */
+			__( 'From %s', 'kayce-discount-rules' ),
+			shortDate( from )
+		);
+	}
+	if ( to ) {
+		return sprintf(
+			/* translators: %s: end date */
+			__( 'Until %s', 'kayce-discount-rules' ),
+			shortDate( to )
+		);
+	}
+	return '';
 };
 
 /**
@@ -279,6 +344,34 @@ export const ruleChips = ( rule ) => {
 				discountSummary( t.type, t.value )
 			)
 		);
+	} else if ( rule.type === 'cart' ) {
+		chips = [
+			Number( config.min_subtotal ) > 0
+				? sprintf(
+						/* translators: 1: discount, e.g. "10% off", 2: amount */
+						__(
+							'%1$s orders over %2$s',
+							'kayce-discount-rules'
+						),
+						discountSummary( config.type, config.value ),
+						money( config.min_subtotal )
+				  )
+				: sprintf(
+						/* translators: %s: discount, e.g. "10% off" */
+						__( '%s the cart', 'kayce-discount-rules' ),
+						discountSummary( config.type, config.value )
+				  ),
+		];
+	}
+	if ( ! boot.isPro ) {
+		( rule.conditions || [] )
+			.filter( ( c ) => c.type === 'schedule' )
+			.forEach( ( c ) => {
+				const summary = scheduleSummary( c );
+				if ( summary ) {
+					chips.push( summary );
+				}
+			} );
 	}
 	/**
 	 * Chips for add-on rule types and conditions.
@@ -286,7 +379,7 @@ export const ruleChips = ( rule ) => {
 	 * @param {string[]} chips Chips so far.
 	 * @param {Object}   rule  Rule.
 	 */
-	return applyFilters( 'kayceDR.ruleChips', chips, rule );
+	return [ ...new Set( applyFilters( 'kayceDR.ruleChips', chips, rule ) ) ];
 };
 
 /* -------------------------------------------------------------------------
@@ -317,6 +410,40 @@ export const validateRule = ( rule ) => {
 		errors.push(
 			__( 'Choose at least one category.', 'kayce-discount-rules' )
 		);
+	}
+
+	if ( filter.scope === 'tags' && ! ( filter.tags || [] ).length ) {
+		errors.push(
+			__( 'Choose at least one tag.', 'kayce-discount-rules' )
+		);
+	}
+	if ( filter.scope === 'brands' && ! ( filter.brands || [] ).length ) {
+		errors.push(
+			__( 'Choose at least one brand.', 'kayce-discount-rules' )
+		);
+	}
+
+	if ( ! boot.isPro ) {
+		( rule.conditions || [] )
+			.filter( ( c ) => c.type === 'schedule' )
+			.forEach( ( c ) => {
+				if ( c.from && c.to && c.from > c.to ) {
+					errors.push(
+						__(
+							'The schedule ends before it starts.',
+							'kayce-discount-rules'
+						)
+					);
+				}
+				if ( c.to && new Date( c.to ) < new Date() ) {
+					warnings.push(
+						__(
+							'The end date has passed, so this rule will not apply.',
+							'kayce-discount-rules'
+						)
+					);
+				}
+			} );
 	}
 
 	const checkAmount = ( type, value, where ) => {
@@ -356,6 +483,25 @@ export const validateRule = ( rule ) => {
 
 	if ( rule.type === 'product' ) {
 		checkAmount( config.type, config.value );
+	}
+
+	if ( rule.type === 'cart' ) {
+		if ( config.value === '' || ! ( Number( config.value ) > 0 ) ) {
+			errors.push(
+				__(
+					'Enter a cart discount above zero.',
+					'kayce-discount-rules'
+				)
+			);
+		}
+		if ( config.type === 'percent' && Number( config.value ) > 100 ) {
+			errors.push(
+				__(
+					'A percentage discount cannot be more than 100%.',
+					'kayce-discount-rules'
+				)
+			);
+		}
 	}
 
 	if ( rule.type === 'bulk' ) {
@@ -441,6 +587,49 @@ export const validateRule = ( rule ) => {
 
 const newId = () => 'r' + Math.random().toString( 36 ).slice( 2, 12 );
 
+const baseConfig = ( type ) => {
+	if ( type === 'bulk' ) {
+		return {
+			count: 'product',
+			tiers: [
+				{ min: 5, max: 9, type: 'percent', value: 10 },
+				{ min: 10, max: 0, type: 'percent', value: 20 },
+			],
+		};
+	}
+	if ( type === 'cart' ) {
+		return { type: 'percent', value: 10, label: '', min_subtotal: 100 };
+	}
+	return { type: 'percent', value: 10 };
+};
+
+/**
+ * Black Friday and the following Monday: the next one that hasn't ended.
+ *
+ * @return {{from:string,to:string}} Local datetimes.
+ */
+const blackFridayDates = () => {
+	const now = new Date();
+	for ( let year = now.getFullYear(); ; year++ ) {
+		const november = new Date( year, 10, 1 );
+		// The fourth Thursday of November, then the day after.
+		const thursday = 1 + ( ( 11 - november.getDay() ) % 7 ) + 21;
+		const friday = new Date( year, 10, thursday + 1 );
+		const monday = new Date( year, 10, thursday + 4, 23, 59 );
+		if ( monday > now ) {
+			const pad = ( n ) => String( n ).padStart( 2, '0' );
+			const day = ( d ) =>
+				`${ d.getFullYear() }-${ pad( d.getMonth() + 1 ) }-${ pad(
+					d.getDate()
+				) }`;
+			return {
+				from: `${ day( friday ) }T00:00`,
+				to: `${ day( monday ) }T23:59`,
+			};
+		}
+	}
+};
+
 const baseRule = ( type ) => ( {
 	id: newId(),
 	title: '',
@@ -450,20 +639,13 @@ const baseRule = ( type ) => ( {
 		scope: 'all',
 		products: [],
 		categories: [],
+		tags: [],
+		brands: [],
 		exclude_products: [],
 		exclude_categories: [],
 		exclude_sale: false,
 	},
-	config:
-		type === 'bulk'
-			? {
-					count: 'product',
-					tiers: [
-						{ min: 5, max: 9, type: 'percent', value: 10 },
-						{ min: 10, max: 0, type: 'percent', value: 20 },
-					],
-			  }
-			: { type: 'percent', value: 10 },
+	config: baseConfig( type ),
 	conditions: [],
 	badge: true,
 	label: '',
@@ -494,6 +676,48 @@ export const templates = () =>
 	applyFilters( 'kayceDR.templates', builtInTemplates() );
 
 const builtInTemplates = () => [
+	{
+		id: 'black-friday',
+		icon: 'store',
+		title: __( 'Black Friday sale', 'kayce-discount-rules' ),
+		description: __(
+			'25% off everything, from Black Friday to Cyber Monday.',
+			'kayce-discount-rules'
+		),
+		make: () => ( {
+			...baseRule( 'product' ),
+			title: __( 'Black Friday sale', 'kayce-discount-rules' ),
+			config: { type: 'percent', value: 25 },
+			conditions: [
+				{
+					type: 'schedule',
+					...blackFridayDates(),
+					days: [],
+					time_from: '',
+					time_to: '',
+				},
+			],
+		} ),
+	},
+	{
+		id: 'spend-save',
+		icon: 'tag',
+		title: __( 'Spend and save', 'kayce-discount-rules' ),
+		description: __(
+			'10% off the cart on orders over 100.',
+			'kayce-discount-rules'
+		),
+		make: () => ( {
+			...baseRule( 'cart' ),
+			title: __( 'Spend and save', 'kayce-discount-rules' ),
+			config: {
+				type: 'percent',
+				value: 10,
+				label: __( 'Order discount', 'kayce-discount-rules' ),
+				min_subtotal: 100,
+			},
+		} ),
+	},
 	{
 		id: 'sitewide',
 		icon: 'store',

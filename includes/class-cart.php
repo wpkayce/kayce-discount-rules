@@ -42,6 +42,7 @@ class Cart {
 		// Late, so price changes from currency or add-on plugins land first.
 		add_action( 'woocommerce_before_calculate_totals', array( $this, 'calculate' ), 1000 );
 		add_filter( 'woocommerce_cart_item_price', array( $this, 'item_price_html' ), 20, 2 );
+		add_filter( 'woocommerce_get_item_data', array( $this, 'offer_item_data' ), 20, 2 );
 		add_action( 'woocommerce_cart_totals_before_order_total', array( $this, 'savings_row' ) );
 		add_action( 'woocommerce_review_order_before_order_total', array( $this, 'savings_row' ) );
 		add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'save_line_meta' ), 10, 3 );
@@ -77,6 +78,57 @@ class Cart {
 		$after   = wc_get_price_to_display( $product, array( 'price' => $item['kayce_dr']['price'] ) );
 
 		return wc_format_sale_price( $before, $after );
+	}
+
+	/**
+	 * "Add 2 more to get 15% off" under a cart line. Item data shows in the
+	 * classic cart and, through the Store API, updates live in the Cart block.
+	 * A cart-level offer goes under the first line, since totals have no such
+	 * hook in the block.
+	 *
+	 * @param array $data Item data.
+	 * @param array $item Cart item.
+	 * @return array
+	 */
+	public function offer_item_data( $data, $item ) {
+		if ( ! Settings::get( 'show_offers' ) || empty( $item['key'] ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return $data;
+		}
+		$cart = WC()->cart;
+
+		$next = $this->engine->next_tier( $cart, $item['key'] );
+		if ( $next ) {
+			$data[] = self::offer_line(
+				sprintf(
+					/* translators: 1: number of items, 2: discount, e.g. 15% off */
+					__( 'Add %1$d more to get %2$s', 'kayce-discount-rules' ),
+					$next['needed'],
+					Display::discount_label( $next['tier'] )
+				)
+			);
+		}
+
+		$first = array_key_first( $this->engine->priced_items( $cart ) );
+		if ( $first === $item['key'] ) {
+			$message = $this->engine->cart_offer( $cart );
+			if ( '' !== $message ) {
+				$data[] = self::offer_line( $message );
+			}
+		}
+		return $data;
+	}
+
+	/**
+	 * One line of item data.
+	 *
+	 * @param string $message Message.
+	 * @return array
+	 */
+	private static function offer_line( $message ) {
+		return array(
+			'key'   => __( 'Offer', 'kayce-discount-rules' ),
+			'value' => $message,
+		);
 	}
 
 	/**

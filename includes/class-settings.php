@@ -36,6 +36,7 @@ final class Settings {
 			'badge_text'         => __( '-{percent}%', 'kayce-discount-rules' ),
 			'show_strikethrough' => true,
 			'show_cart_savings'  => true,
+			'show_offers'        => true,
 			'strategy'           => 'best',
 		);
 	}
@@ -107,6 +108,7 @@ final class Settings {
 		$clean['show_badge']         = ! empty( $raw['show_badge'] );
 		$clean['show_strikethrough'] = ! empty( $raw['show_strikethrough'] );
 		$clean['show_cart_savings']  = ! empty( $raw['show_cart_savings'] );
+		$clean['show_offers']        = ! empty( $raw['show_offers'] );
 		$clean['strategy']           = isset( $raw['strategy'] ) && array_key_exists( $raw['strategy'], self::strategies() ) ? $raw['strategy'] : 'best';
 
 		update_option( self::OPTION, $clean );

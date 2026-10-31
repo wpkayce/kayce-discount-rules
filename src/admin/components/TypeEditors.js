@@ -1,4 +1,4 @@
-import { Button, DropdownMenu } from '@wordpress/components';
+import { Button, DropdownMenu, TextControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { plus, trash, box, layout, people } from '@wordpress/icons';
 
@@ -32,6 +32,82 @@ const valueLabel = ( type ) => {
 	}
 	return __( 'New price for each item', 'kayce-discount-rules' );
 };
+
+const moneyAffix = () => affixFor( 'fixed' );
+
+/**
+ * Cart discount: one amount off the items the rule covers.
+ *
+ * @param {Object}   props
+ * @param {Object}   props.config   { type, value, label, min_subtotal }.
+ * @param {Function} props.onChange Receives the new config.
+ */
+export function CartEditor( { config, onChange } ) {
+	const set = ( patch ) => onChange( { ...config, ...patch } );
+	return (
+		<div className="kdr-product-editor">
+			<Segmented
+				label={ __( 'Discount type', 'kayce-discount-rules' ) }
+				value={ config.type }
+				options={ [
+					{
+						value: 'percent',
+						label: __( '% off', 'kayce-discount-rules' ),
+					},
+					{
+						value: 'fixed',
+						label: __( 'Amount off', 'kayce-discount-rules' ),
+					},
+				] }
+				onChange={ ( type ) => set( { type } ) }
+			/>
+			<AffixNumber
+				large
+				label={
+					config.type === 'percent'
+						? __(
+								'Percentage off the cart',
+								'kayce-discount-rules'
+						  )
+						: __( 'Amount off the cart', 'kayce-discount-rules' )
+				}
+				value={ config.value }
+				onChange={ ( value ) => set( { value } ) }
+				{ ...affixFor( config.type ) }
+			/>
+			<AffixNumber
+				label={ __(
+					'Minimum cart subtotal (optional)',
+					'kayce-discount-rules'
+				) }
+				value={ config.min_subtotal || '' }
+				onChange={ ( min_subtotal ) => set( { min_subtotal } ) }
+				{ ...moneyAffix() }
+			/>
+			<p className="kdr-muted">
+				{ __(
+					'For offers like “10% off orders over 100”. Compared with the subtotal before any discount rule.',
+					'kayce-discount-rules'
+				) }
+			</p>
+			<TextControl
+				__next40pxDefaultSize
+				__nextHasNoMarginBottom
+				label={ __(
+					'Name shown in the cart',
+					'kayce-discount-rules'
+				) }
+				placeholder={ __( 'Discount', 'kayce-discount-rules' ) }
+				help={ __(
+					'Shoppers see this next to the amount, e.g. “Spring sale”.',
+					'kayce-discount-rules'
+				) }
+				value={ config.label || '' }
+				onChange={ ( label ) => set( { label } ) }
+			/>
+		</div>
+	);
+}
 
 /**
  * Product discount: one discount for every matching item.

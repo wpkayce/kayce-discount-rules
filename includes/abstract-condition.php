@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * A condition gates a whole rule: cart subtotal, user role, date range and so
- * on. The free plugin registers none; it defines the contract so add-ons can.
+ * on. Add-ons register more through this contract.
  * A rule whose condition type is not registered never applies.
  */
 abstract class Condition {
