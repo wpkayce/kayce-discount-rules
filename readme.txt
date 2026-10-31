@@ -108,6 +108,7 @@ No. Everything runs on your own site.
 2. Editing a bulk pricing rule with the live preview.
 3. Quantity pricing table on a product page.
 4. Discounted prices in the cart.
+5. A cart discount with a minimum spend, start and end dates, and a live preview.
 
 == Changelog ==
 

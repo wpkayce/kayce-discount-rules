@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Kayce Discount Rules 1.0.0\n"
+"Project-Id-Version: Kayce Discount Rules 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/kayce-discount-rules\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-24T14:57:59+00:00\n"
+"POT-Creation-Date: 2026-10-31T04:49:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 "X-Domain: kayce-discount-rules\n"
@@ -19,7 +19,7 @@ msgid "Kayce Discount Rules"
 msgstr ""
 
 #. Plugin URI of the plugin
-msgid "https://wpkayce.io/plugins/"
+msgid "https://wpkayce.io/plugins/kayce-discount-rules/"
 msgstr ""
 
 #. Description of the plugin
@@ -36,7 +36,7 @@ msgstr ""
 
 #: includes/class-admin.php:41
 #: includes/class-admin.php:42
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Discount Rules"
 msgstr ""
 
@@ -44,105 +44,134 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
-#: includes/class-admin.php:133
+#: includes/class-admin.php:135
 msgid "Buy X get Y"
 msgstr ""
 
-#: includes/class-admin.php:134
+#: includes/class-admin.php:136
 msgid "Buy 2 get 1 free, buy 3 get 50% off the cheapest."
 msgstr ""
 
-#: includes/class-admin.php:138
-msgid "Cart discount"
-msgstr ""
-
-#: includes/class-admin.php:139
-msgid "Take a percentage or amount off the whole cart."
-msgstr ""
-
-#: includes/class-admin.php:143
+#: includes/class-admin.php:140
 msgid "Free gift"
 msgstr ""
 
-#: includes/class-admin.php:144
+#: includes/class-admin.php:141
 msgid "Add a free product to the cart automatically."
 msgstr ""
 
-#: includes/class-admin.php:148
+#: includes/class-admin.php:145
+#: build/admin.js:33
 msgid "Cart subtotal"
 msgstr ""
 
-#: includes/class-admin.php:149
+#: includes/class-admin.php:146
 msgid "Cart item count"
 msgstr ""
 
-#: includes/class-admin.php:150
+#: includes/class-admin.php:147
 msgid "User role"
 msgstr ""
 
-#: includes/class-admin.php:151
+#: includes/class-admin.php:148
 msgid "First order"
 msgstr ""
 
-#: includes/class-admin.php:152
-msgid "Date and time schedule"
+#: includes/class-admin.php:149
+msgid "Weekday and time-of-day schedules"
 msgstr ""
 
-#: includes/class-cart.php:121
-#: includes/class-cart.php:122
+#: includes/class-cart-fees.php:55
+#: templates/pricing-table.php:32
+#: build/admin.js:33
+#: build/admin.js:36
+#: build/admin.js:37
+#: build/blocks/pricing-table/index.js:1
+msgid "Discount"
+msgstr ""
+
+#. translators: 1: number of items, 2: discount, e.g. 15% off
+#: includes/class-cart.php:104
+msgid "Add %1$d more to get %2$s"
+msgstr ""
+
+#: includes/class-cart.php:129
+msgid "Offer"
+msgstr ""
+
+#: includes/class-cart.php:173
+#: includes/class-cart.php:174
 msgid "You save"
 msgstr ""
 
 #. translators: 1: rule name, 2: original unit price.
-#: includes/class-cart.php:164
+#: includes/class-cart.php:216
 msgid "Discount rule: %1$s (was %2$s each)"
 msgstr ""
 
 #. translators: %d: minimum quantity
-#: includes/class-display.php:310
+#: includes/class-display.php:311
 #: build/admin.js:6
 #: build/blocks/pricing-table/index.js:4
 msgid "%d+"
 msgstr ""
 
 #. translators: 1: minimum quantity, 2: maximum quantity
-#: includes/class-display.php:316
+#: includes/class-display.php:317
 #: build/admin.js:5
 #: build/blocks/pricing-table/index.js:2
 msgid "%1$d – %2$d"
 msgstr ""
 
 #. translators: %s: amount, e.g. $5.00
-#: includes/class-display.php:329
+#: includes/class-display.php:330
 msgid "%s off each"
 msgstr ""
 
 #. translators: %s: price, e.g. $5.00
-#: includes/class-display.php:332
+#: includes/class-display.php:333
 #: build/admin.js:3
 msgid "%s each"
 msgstr ""
 
 #. translators: %s: percentage number
-#: includes/class-display.php:335
+#: includes/class-display.php:336
+#: includes/rule-types/class-cart-discount.php:133
 #: build/admin.js:4
 #: build/blocks/pricing-table/index.js:3
 #: build/blocks/pricing-table/index.js:5
 msgid "%s%% off"
 msgstr ""
 
-#: includes/class-plugin.php:117
-#: build/admin.js:32
+#: includes/class-plugin.php:131
+#: build/admin.js:41
 msgid "Rules"
 msgstr ""
 
-#: includes/class-plugin.php:120
+#: includes/class-plugin.php:134
 msgid "Get Pro"
 msgstr ""
 
+#. translators: %d: number of orders
+#: includes/class-review-prompt.php:63
+msgid "Your discount rules were used in %d orders over the last 30 days. If the plugin has been useful, a short review on WordPress.org helps other store owners find it."
+msgstr ""
+
+#: includes/class-review-prompt.php:69
+msgid "Leave a review"
+msgstr ""
+
+#: includes/class-review-prompt.php:70
+msgid "Dismiss"
+msgstr ""
+
+#: includes/class-review-prompt.php:82
+msgid "You do not have permission to do that."
+msgstr ""
+
 #: includes/class-settings.php:34
-#: build/admin.js:13
-#: build/admin.js:28
+#: build/admin.js:20
+#: build/admin.js:36
 #: build/blocks/pricing-table/index.js:1
 msgid "Buy more, save more"
 msgstr ""
@@ -151,24 +180,28 @@ msgstr ""
 msgid "-{percent}%"
 msgstr ""
 
-#: includes/class-settings.php:50
+#: includes/class-settings.php:51
 msgid "Above the add to cart button"
 msgstr ""
 
-#: includes/class-settings.php:51
+#: includes/class-settings.php:52
 msgid "Below the add to cart button"
 msgstr ""
 
-#: includes/class-settings.php:52
+#: includes/class-settings.php:53
 msgid "After the product summary"
 msgstr ""
 
-#: includes/class-settings.php:53
+#: includes/class-settings.php:54
 msgid "Hidden (use the block or shortcode)"
 msgstr ""
 
-#: includes/class-settings.php:66
+#: includes/class-settings.php:67
 msgid "Best price for the customer"
+msgstr ""
+
+#: includes/conditions/class-schedule.php:47
+msgid "Date schedule"
 msgstr ""
 
 #: includes/rule-types/class-bulk-pricing.php:35
@@ -179,6 +212,25 @@ msgstr ""
 msgid "Tiered discounts that grow with the quantity bought."
 msgstr ""
 
+#: includes/rule-types/class-cart-discount.php:57
+msgid "Cart discount"
+msgstr ""
+
+#: includes/rule-types/class-cart-discount.php:64
+msgid "A percentage or amount off the cart, like 10% off orders over 100."
+msgstr ""
+
+#. translators: %s: amount, e.g. $5.00
+#: includes/rule-types/class-cart-discount.php:135
+#: build/admin.js:2
+msgid "%s off"
+msgstr ""
+
+#. translators: 1: amount still to spend, 2: discount, e.g. 10% off
+#: includes/rule-types/class-cart-discount.php:139
+msgid "Spend %1$s more to get %2$s your order"
+msgstr ""
+
 #: includes/rule-types/class-product-adjustment.php:32
 msgid "Product discount"
 msgstr ""
@@ -187,27 +239,21 @@ msgstr ""
 msgid "A percentage or fixed discount on selected products or categories."
 msgstr ""
 
-#: templates/pricing-table.php:30
-#: build/admin.js:28
+#: templates/pricing-table.php:31
+#: build/admin.js:36
 #: build/blocks/pricing-table/index.js:1
 msgid "Quantity"
 msgstr ""
 
-#: templates/pricing-table.php:31
-#: build/admin.js:28
-#: build/blocks/pricing-table/index.js:1
-msgid "Discount"
-msgstr ""
-
-#: templates/pricing-table.php:33
-#: build/admin.js:26
-#: build/admin.js:28
+#: templates/pricing-table.php:34
+#: build/admin.js:34
+#: build/admin.js:36
 msgid "Price each"
 msgstr ""
 
-#. translators: %s: amount, e.g. $5.00
-#: build/admin.js:2
-msgid "%s off"
+#. translators: {quantity} and {discount} are placeholders; keep them as they are.
+#: templates/pricing-table.php:52
+msgid "Add {quantity} more to get {discount}"
 msgstr ""
 
 #. translators: %d: number of products
@@ -224,798 +270,963 @@ msgid_plural "%d categories"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin.js:8
-#: build/admin.js:31
+#. translators: %d: number of tags
+#: build/admin.js:9
+msgid "%d tag"
+msgid_plural "%d tags"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of brands
+#: build/admin.js:10
+msgid "%d brand"
+msgid_plural "%d brands"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/admin.js:10
+#: build/admin.js:40
 msgid "All products"
 msgstr ""
 
+#. translators: 1: start date, 2: end date
+#: build/admin.js:11
+msgid "%1$s to %2$s"
+msgstr ""
+
+#. translators: %s: start date
+#: build/admin.js:12
+msgid "From %s"
+msgstr ""
+
+#. translators: %s: end date
+#: build/admin.js:13
+msgid "Until %s"
+msgstr ""
+
 #. translators: 1: quantity range, e.g. 5–9, 2: discount, e.g. 10% off
-#: build/admin.js:9
-#: build/admin.js:32
+#: build/admin.js:14
+#: build/admin.js:41
 msgid "Buy %1$s: %2$s"
 msgstr ""
 
-#: build/admin.js:9
+#. translators: 1: discount, e.g. "10% off", 2: amount
+#: build/admin.js:15
+msgid "%1$s orders over %2$s"
+msgstr ""
+
+#. translators: %s: discount, e.g. "10% off"
+#: build/admin.js:16
+msgid "%s the cart"
+msgstr ""
+
+#: build/admin.js:16
 msgid "Choose at least one product."
 msgstr ""
 
-#: build/admin.js:9
+#: build/admin.js:16
 msgid "Choose at least one category."
 msgstr ""
 
+#: build/admin.js:16
+msgid "Choose at least one tag."
+msgstr ""
+
+#: build/admin.js:16
+msgid "Choose at least one brand."
+msgstr ""
+
+#: build/admin.js:16
+msgid "The schedule ends before it starts."
+msgstr ""
+
+#: build/admin.js:16
+msgid "The end date has passed, so this rule will not apply."
+msgstr ""
+
 #. translators: %s: tier, e.g. "5–9"
-#: build/admin.js:10
+#: build/admin.js:17
 msgid "Tier %s: enter a discount."
 msgstr ""
 
-#: build/admin.js:10
+#: build/admin.js:17
 msgid "Enter a discount amount."
 msgstr ""
 
-#: build/admin.js:10
+#: build/admin.js:17
 msgid "A percentage discount cannot be more than 100%."
 msgstr ""
 
-#: build/admin.js:10
+#: build/admin.js:17
 msgid "A discount of 0 does not change the price."
 msgstr ""
 
-#: build/admin.js:10
+#: build/admin.js:17
+msgid "Enter a cart discount above zero."
+msgstr ""
+
+#: build/admin.js:17
 msgid "Add at least one quantity tier."
 msgstr ""
 
-#: build/admin.js:10
+#: build/admin.js:17
 msgid "Every tier needs a minimum quantity of 1 or more."
 msgstr ""
 
 #. translators: %s: tier, e.g. "5–9"
-#: build/admin.js:11
+#: build/admin.js:18
 msgid "Tier %s: the maximum is lower than the minimum."
 msgstr ""
 
 #. translators: 1: tier, 2: next tier
-#: build/admin.js:12
+#: build/admin.js:19
 msgid "Tiers %1$s and %2$s overlap. The higher tier wins."
 msgstr ""
 
 #. translators: 1: first quantity with no discount, 2: last quantity with no discount
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "Quantities %1$d–%2$d get no discount."
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
+msgid "Black Friday sale"
+msgstr ""
+
+#: build/admin.js:20
+msgid "25% off everything, from Black Friday to Cyber Monday."
+msgstr ""
+
+#: build/admin.js:20
+msgid "Spend and save"
+msgstr ""
+
+#: build/admin.js:20
+msgid "10% off the cart on orders over 100."
+msgstr ""
+
+#: build/admin.js:20
+msgid "Order discount"
+msgstr ""
+
+#: build/admin.js:20
 msgid "Store-wide sale"
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "10% off everything, e.g. for a weekend sale."
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "Category sale"
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "20% off one or more categories."
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "5% off 3+, 10% off 6+, 15% off 12+."
 msgstr ""
 
-#: build/admin.js:13
-#: build/admin.js:29
+#: build/admin.js:20
+#: build/admin.js:38
 msgid "Mix and match"
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "Any 4 items from a category get 10% off."
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "Wholesale pricing"
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "15% off 10–49 units, 25% off 50 or more."
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "Clearance price"
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "Set a fixed sale price on chosen products."
 msgstr ""
 
-#: build/admin.js:13
+#: build/admin.js:20
 msgid "Clearance"
 msgstr ""
 
 #. translators: %s: rule title
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "%s (copy)"
 msgstr ""
 
-#: build/admin.js:14
-#: build/admin.js:23
-#: build/admin.js:25
-#: build/admin.js:26
+#: build/admin.js:21
+#: build/admin.js:30
+#: build/admin.js:32
+#: build/admin.js:33
 msgid "Untitled rule"
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "New discount rule"
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "Start from a template"
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "Or start from scratch"
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "Pro"
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "See everything Pro adds"
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "Cart subtotal, user role and first-order conditions"
 msgstr ""
 
-#: build/admin.js:14
-msgid "Scheduled sales with start and end dates"
+#: build/admin.js:21
+msgid "Sales on chosen weekdays and times of day"
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "Stack discounts or apply them by priority"
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "Sell more with Pro"
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "Your free rules keep working. Pro adds the promotions shoppers look for."
 msgstr ""
 
-#: build/admin.js:14
-#: build/admin.js:32
+#: build/admin.js:21
+#: build/admin.js:41
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "Could not save the rules."
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "Order saved."
 msgstr ""
 
-#: build/admin.js:14
+#: build/admin.js:21
 msgid "Active rule"
 msgid_plural "Active rules"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: total number of rules
-#: build/admin.js:15
+#: build/admin.js:22
 msgid "of %d rule"
 msgid_plural "of %d rules"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin.js:15
+#: build/admin.js:22
 msgid "Discounted order"
 msgid_plural "Discounted orders"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of days
-#: build/admin.js:16
-#: build/admin.js:17
+#: build/admin.js:23
+#: build/admin.js:24
 msgid "Last %d day"
 msgid_plural "Last %d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin.js:16
+#: build/admin.js:23
 msgid "Saved by customers"
 msgstr ""
 
-#: build/admin.js:17
+#: build/admin.js:24
 msgid "Search rules"
 msgstr ""
 
-#: build/admin.js:17
+#: build/admin.js:24
 msgid "Search rules…"
 msgstr ""
 
-#: build/admin.js:17
+#: build/admin.js:24
 msgid "Filter by status"
 msgstr ""
 
 #. translators: %d: number of rules
-#: build/admin.js:19
+#: build/admin.js:26
 msgid "All (%d)"
 msgstr ""
 
 #. translators: %d: number of rules
-#: build/admin.js:21
+#: build/admin.js:28
 msgid "Active (%d)"
 msgstr ""
 
 #. translators: %d: number of rules
-#: build/admin.js:23
+#: build/admin.js:30
 msgid "Paused (%d)"
 msgstr ""
 
-#: build/admin.js:23
+#: build/admin.js:30
 msgid "Add rule"
 msgstr ""
 
-#: build/admin.js:23
+#: build/admin.js:30
 msgid "Create your first discount"
 msgstr ""
 
-#: build/admin.js:23
+#: build/admin.js:30
 msgid "Run a store-wide sale, discount a category, or reward customers who buy more. Pick a ready-made template and adjust it in seconds."
 msgstr ""
 
-#: build/admin.js:23
+#: build/admin.js:30
 msgid "Add your first rule"
 msgstr ""
 
-#: build/admin.js:23
+#: build/admin.js:30
 msgid "No rules match your search."
 msgstr ""
 
-#: build/admin.js:23
+#: build/admin.js:30
 msgid "Drag to reorder"
 msgstr ""
 
-#: build/admin.js:23
+#: build/admin.js:30
 msgid "Needs Pro"
 msgstr ""
 
-#: build/admin.js:23
 #: build/admin.js:30
+#: build/admin.js:39
 msgid "Active"
 msgstr ""
 
-#: build/admin.js:23
 #: build/admin.js:30
+#: build/admin.js:39
 msgid "Paused"
 msgstr ""
 
 #. translators: 1: number of orders, 2: amount saved
-#: build/admin.js:24
+#: build/admin.js:31
 msgid "%1$d order, %2$s saved"
 msgid_plural "%1$d orders, %2$s saved"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: rule name
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Active: %s"
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Rule paused."
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Rule activated."
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Edit"
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "More actions"
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Rule duplicated. The copy is paused."
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Duplicate"
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Move up"
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Move down"
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Delete"
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Drag rules to reorder. When two rules give the same price, the higher one wins; otherwise the customer always gets the best price."
 msgstr ""
 
-#: build/admin.js:25
+#: build/admin.js:32
 msgid "Delete this rule?"
 msgstr ""
 
 #. translators: %s: rule name
-#: build/admin.js:26
+#: build/admin.js:33
 msgid "“%s” will stop applying right away. Orders already placed keep their prices."
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:33
 msgid "Cancel"
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:33
 msgid "Rule deleted."
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:33
 msgid "Undo"
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:33
 msgid "Rule restored."
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:33
 msgid "Delete rule"
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:33
+msgid "Subtotal"
+msgstr ""
+
+#: build/admin.js:33
+msgid "Total"
+msgstr ""
+
+#. translators: %s: amount
+#: build/admin.js:34
+msgid "Spend %s more to unlock this discount."
+msgstr ""
+
+#: build/admin.js:34
 msgid "Live preview"
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:34
 msgid "Sample product"
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:34
 msgid "This rule is paused. Customers will see this once you activate it."
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:34
 msgid "Try with a price of"
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:34
 msgid "Quantity in cart"
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:34
 msgid "Decrease quantity"
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:34
 msgid "Increase quantity"
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:34
 msgid "Line total"
 msgstr ""
 
-#: build/admin.js:26
+#: build/admin.js:34
 msgid "Customer saves"
 msgstr ""
 
 #. translators: 1: amount saved, 2: percentage saved
-#: build/admin.js:27
+#: build/admin.js:35
 msgid "%1$s (%2$s%%)"
 msgstr ""
 
 #. translators: 1: number of extra items, 2: discount, e.g. "10% off"
-#: build/admin.js:28
+#: build/admin.js:36
 msgid "Add %1$d more to get %2$s."
 msgid_plural "Add %1$d more to get %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/admin.js:28
+#: build/admin.js:36
+msgid "Starts"
+msgstr ""
+
+#: build/admin.js:36
+msgid "Ends"
+msgstr ""
+
+#. translators: %s: timezone name, e.g. Asia/Kathmandu
+#: build/admin.js:37
+msgid "Leave both empty to run the rule all the time. Times use the store’s timezone (%s)."
+msgstr ""
+
+#: build/admin.js:37
 msgid "% off"
 msgstr ""
 
-#: build/admin.js:28
+#: build/admin.js:37
 msgid "Amount off"
 msgstr ""
 
-#: build/admin.js:28
+#: build/admin.js:37
 msgid "Fixed price"
 msgstr ""
 
-#: build/admin.js:28
+#: build/admin.js:37
 msgid "Percentage off"
 msgstr ""
 
-#: build/admin.js:28
+#: build/admin.js:37
 msgid "Amount off each item"
 msgstr ""
 
-#: build/admin.js:28
+#: build/admin.js:37
 msgid "New price for each item"
 msgstr ""
 
-#: build/admin.js:28
+#: build/admin.js:37
 msgid "Discount type"
 msgstr ""
 
-#: build/admin.js:28
+#: build/admin.js:37
+msgid "Percentage off the cart"
+msgstr ""
+
+#: build/admin.js:37
+msgid "Amount off the cart"
+msgstr ""
+
+#: build/admin.js:37
+msgid "Minimum cart subtotal (optional)"
+msgstr ""
+
+#: build/admin.js:37
+msgid "For offers like “10% off orders over 100”. Compared with the subtotal before any discount rule."
+msgstr ""
+
+#: build/admin.js:37
+msgid "Name shown in the cart"
+msgstr ""
+
+#: build/admin.js:37
+msgid "Shoppers see this next to the amount, e.g. “Spring sale”."
+msgstr ""
+
+#: build/admin.js:37
 msgid "Common percentages"
 msgstr ""
 
 #. translators: %d: percentage number
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "%d%%"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "How should quantity be counted?"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "Per product"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "Sizes and colours of one product add up."
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "Per variation"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "Each size or colour counts on its own."
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "Every item this rule covers adds up."
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "Quantity tiers"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "Use a preset"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "Buy more, save more (3+, 6+, 12+)"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "Pairs and packs (2+, 5+)"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "Wholesale (10+, 50+, 100+)"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "From"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "To"
 msgstr ""
 
-#: build/admin.js:29
+#: build/admin.js:38
 msgid "No limit"
 msgstr ""
 
 #. translators: %s: tier, e.g. "5–9"
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Discount type for %s"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Remove tier"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Add tier"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Fix the problems listed above before saving."
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Rule created."
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Changes saved."
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Could not save the rule."
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "All rules"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Not saved yet"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Unsaved changes"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Saved"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Rule active"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Create rule"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Save changes"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Rule name"
 msgstr ""
 
-#: build/admin.js:30
+#: build/admin.js:39
 msgid "Name this rule"
 msgstr ""
 
 #. translators: %s: rule type, e.g. "Bulk pricing"
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "%s · Only you see the name"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Which products?"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Choose what this discount applies to."
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Applies to"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Everything in the store"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Specific products"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Pick one or more"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Categories"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Whole product categories"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
+msgid "Tags"
+msgstr ""
+
+#: build/admin.js:40
+msgid "Products with these tags"
+msgstr ""
+
+#: build/admin.js:40
+msgid "Brands"
+msgstr ""
+
+#: build/admin.js:40
+msgid "Products from these brands"
+msgstr ""
+
+#: build/admin.js:40
 msgid "Products"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Start typing a product name or SKU."
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
+msgid "Start typing a tag name."
+msgstr ""
+
+#: build/admin.js:40
+msgid "Start typing a brand name."
+msgstr ""
+
+#: build/admin.js:40
 msgid "Subcategories are included automatically."
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Exclusions (optional)"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Never discount these products"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Never discount these categories"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Skip products that are already on sale"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Set the quantity tiers"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "How much off?"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Bigger quantities, bigger discounts. Watch the preview update."
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Pick a discount type and amount."
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "This rule type needs Kayce Discount Rules Pro. It is kept, but not applied."
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Who and when?"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
+msgid "When?"
+msgstr ""
+
+#: build/admin.js:40
 msgid "Limit the rule to certain customers, carts or dates."
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
+msgid "Run the rule between two dates."
+msgstr ""
+
+#: build/admin.js:40
 msgid "This rule has Pro conditions, so it is not applied without Pro."
 msgstr ""
 
-#: build/admin.js:31
-msgid "Without conditions, the rule applies to every customer, all the time."
-msgstr ""
-
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Unlock conditions with Pro"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "On your storefront"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "How shoppers notice the deal."
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Show a sale badge on discounted products"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Badges are turned off for the whole store in Settings."
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Pricing table caption (optional)"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "e.g. Multipack savings"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Leave without saving?"
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Your changes to this rule will be lost."
 msgstr ""
 
-#: build/admin.js:31
+#: build/admin.js:40
 msgid "Keep editing"
 msgstr ""
 
-#: build/admin.js:31
-#: build/admin.js:32
+#: build/admin.js:40
+#: build/admin.js:41
 msgid "Discard changes"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Preview"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Product page preview"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Add to cart"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "The table is hidden. Add the “Quantity Pricing Table” block or the [kayce_discount_table] shortcode where you want it."
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Product page"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Where should the quantity pricing table appear?"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Pricing table position"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Table heading"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Badges and prices"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Show sale badges on discounted products"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Badge text"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "{percent} becomes the discount, e.g. “-{percent}%” shows “-20%”."
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Strike through the original price in the cart"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Show “You save” in cart and checkout totals"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "The Cart and Checkout blocks show their own savings badge on each item."
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
+msgid "Tell shoppers how to reach the next discount"
+msgstr ""
+
+#: build/admin.js:41
+msgid "“Add 2 more to get 15% off” on product pages and in the cart."
+msgstr ""
+
+#: build/admin.js:41
 msgid "When rules overlap"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "If several rules match one item"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Pro adds “apply by priority” and “stack all discounts”."
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Settings saved."
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Could not save settings."
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Save settings"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 #: build/blocks/pricing-table/index.js:1
 msgid "Settings"
 msgstr ""
 
-#: build/admin.js:32
+#: build/admin.js:41
 msgid "Discount Rules sections"
 msgstr ""
 
