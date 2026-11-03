@@ -4,19 +4,29 @@ Tags: woocommerce, discount, bulk pricing, tiered pricing, dynamic pricing
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Tiered and bulk pricing, scheduled sales and cart discounts for WooCommerce. No coupon codes. Live preview of every rule.
+Free tiered pricing, bulk and category discounts, scheduled sales and cart discounts for WooCommerce. No coupon codes and no rule limits.
 
 == Description ==
 
-[Documentation](https://wpkayce.io/docs/kayce-discount-rules/) | [Plugin page](https://wpkayce.io/plugins/kayce-discount-rules/) | [Black Friday sale guide](https://wpkayce.io/woocommerce-black-friday-sale/) | [Support](https://wpkayce.io/support/?plugin=kayce-discount-rules)
+[Documentation](https://wpkayce.io/docs/kayce-discount-rules/) | [Plugin page](https://wpkayce.io/plugins/kayce-discount-rules/) | [Guides](https://wpkayce.io/category/woocommerce-guides/) | [Black Friday sale guide](https://wpkayce.io/woocommerce-black-friday-sale/) | [Support](https://wpkayce.io/support/?plugin=kayce-discount-rules)
 
 https://www.youtube.com/watch?v=mLdSqEKwk1o
 
 Kayce Discount Rules lets you run sales, tiered pricing and order discounts in WooCommerce without coupon codes. Customers see the discounted price in the shop, on the product page, and in the cart.
+
+**Why store owners choose it**
+
+* **A free version that's genuinely useful** – category discounts, fixed-amount discounts, tiered pricing, mix and match, scheduled sales and cart discounts are all free, with no limit on rules.
+* **Light on your store** – when no rules are active, it skips discount checks entirely, and active rules are read once per page.
+* **No surprises** – when two rules match, the shopper gets the better price. Discounts never stack unless you choose that in Pro.
+* **A quiet admin** – no notices across your dashboard. Pro is only mentioned on the Discount Rules screen, and the one review request appears after 10 discounted orders and goes away for good once dismissed.
+* **See it before you save it** – a live preview shows the price, saving and messages shoppers will see.
+
+Coming from another discount plugin? See our side-by-side comparisons with [Discount Rules for WooCommerce](https://wpkayce.io/kayce-discount-rules-vs-discount-rules-for-woocommerce/) and [Tiered Pricing Table](https://wpkayce.io/kayce-discount-rules-vs-tiered-pricing-table/).
 
 Everything below is in the free plugin, with no limit on the number of rules.
 
@@ -74,6 +84,22 @@ Everything below is in the free plugin, with no limit on the number of rules.
 
 == Frequently Asked Questions ==
 
+= Is the free version limited? =
+
+No rule limits, and no time limit. Product discounts, tiered and bulk pricing, cart discounts, category, tag and brand targeting, exclusions and scheduled sales are all free. Pro adds Buy X Get Y, free gifts, conditions such as user role and first order, weekday and time schedules, and rule stacking.
+
+= Can I discount a whole category? =
+
+Yes. Choose **Categories** under "Which products?" in any rule, or start from the **Category sale** template. Tags and brands work the same way.
+
+= Does it work with variable products? =
+
+Yes. Bulk pricing can count quantity per product, per variation, or across every matching item.
+
+= How do I set up tiered pricing? =
+
+Start from the **Buy more, save more** template and adjust the tiers. Our guide to [tiered pricing in WooCommerce](https://wpkayce.io/woocommerce-tiered-pricing/) walks through it, with screenshots.
+
 = Does it work with the Cart and Checkout blocks? =
 
 Yes. Discounted prices are applied when WooCommerce calculates the cart, so the blocks show them, including their own "Save" badge on each line.
@@ -115,6 +141,10 @@ No. Everything runs on your own site.
 5. A cart discount with a minimum spend, start and end dates, and a live preview.
 
 == Changelog ==
+
+= 1.1.3 =
+* Clearer plugin description, with what's free and links to guides and comparisons.
+* New FAQs about the free version, category discounts, variable products and tiered pricing.
 
 = 1.1.2 =
 * Added a short video to the plugin description showing how to set up a Black Friday sale.
