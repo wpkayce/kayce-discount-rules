@@ -17,7 +17,7 @@ use Kayce\DiscountRules\Condition;
 use Kayce\DiscountRules\Conditions;
 
 $siteurl = get_option( 'siteurl' );
-if ( false === strpos( $siteurl, '10008' ) ) {
+if ( false === strpos( $siteurl, 'wpkayce.local' ) ) {
 	fwrite( STDERR, "ABORT: expected the wpkayce site, got {$siteurl}\n" );
 	exit( 1 );
 }
@@ -370,6 +370,23 @@ try {
 	check( 'block renders table', false !== strpos( $out, 'kayce-dr-table' ) && false !== strpos( $out, 'Volume' ) );
 	check( 'block wrapper class', false !== strpos( $out, 'wp-block-kayce-dr-pricing-table' ) );
 
+	// ---- Tier cards layout --------------------------------------------------
+	echo "\nTIER CARDS\n";
+	$display = new Kayce\DiscountRules\Display( $engine );
+	check( 'table is the default layout', Settings::get( 'table_style' ), 'table' );
+	$cards = $display->render_table( wc_get_product( $b->get_id() ), array( 'style' => 'cards' ) );
+	check( 'cards layout renders cards', false !== strpos( $cards, 'kayce-dr-card' ) && false === strpos( $cards, '<table' ) );
+	check( 'cards carry data-min for the script', false !== strpos( $cards, 'data-min="3"' ) );
+	check( 'cards say "Buy 3+"', false !== strpos( $cards, 'Buy 3+' ) );
+	check( 'unknown layout falls back to the table', false !== strpos( $display->render_table( wc_get_product( $b->get_id() ), array( 'style' => 'nope' ) ), '<table' ) );
+	Settings::save( array_merge( Settings::all(), array( 'table_style' => 'cards' ) ) );
+	check( 'setting saved', Settings::get( 'table_style' ), 'cards' );
+	check( 'setting switches the layout', false !== strpos( $display->render_table( wc_get_product( $b->get_id() ) ), 'kayce-dr-card' ) );
+	Settings::save( array_merge( Settings::all(), array( 'table_style' => 'bogus' ) ) );
+	check( 'invalid setting falls back to table', Settings::get( 'table_style' ), 'table' );
+	check( 'shortcode style attribute', false !== strpos( do_shortcode( '[kayce_discount_table product="' . $b->get_id() . '" style="cards"]' ), 'kayce-dr-card' ) );
+	check( 'block layout attribute', false !== strpos( do_blocks( '<!-- wp:kayce-dr/pricing-table {"productId":' . $b->get_id() . ',"layout":"cards"} /-->' ), 'kayce-dr-card' ) );
+
 	// ---- Date schedule ----------------------------------------------------
 	echo "\nDATE SCHEDULE\n";
 	$free_schedule = new Kayce\DiscountRules\Conditions\Schedule();
@@ -461,6 +478,74 @@ try {
 	}
 	wp_delete_term( $tag_term['term_id'], 'product_tag' );
 	wp_delete_term( $other['term_id'], 'product_tag' );
+
+	// ---- Attributes ---------------------------------------------------------
+	echo "\nATTRIBUTES\n";
+	$attr_id  = wc_create_attribute( array( 'name' => 'KDR Test Colour', 'slug' => 'kdr-test-colour' ) );
+	$attr_tax = 'pa_kdr-test-colour';
+	register_taxonomy( $attr_tax, array( 'product', 'product_variation' ) );
+	$red  = wp_insert_term( 'Red', $attr_tax );
+	$blue = wp_insert_term( 'Blue', $attr_tax );
+
+	$attribute = new WC_Product_Attribute();
+	$attribute->set_id( $attr_id );
+	$attribute->set_name( $attr_tax );
+	$attribute->set_options( array( $red['term_id'], $blue['term_id'] ) );
+	$attribute->set_variation( true );
+	$variable = new WC_Product_Variable();
+	$variable->set_name( 'KDR attribute test' );
+	$variable->set_attributes( array( $attribute ) );
+	$variable->save();
+	$made_posts[] = $variable->get_id();
+	$variations = array();
+	foreach ( array( 'red' => 'red', 'blue' => 'blue', 'any' => '' ) as $key => $slug ) {
+		$v = new WC_Product_Variation();
+		$v->set_parent_id( $variable->get_id() );
+		$v->set_regular_price( 20 );
+		$v->set_attributes( array( $attr_tax => $slug ) );
+		$v->save();
+		$variations[ $key ] = wc_get_product( $v->get_id() );
+		$made_posts[]       = $v->get_id();
+	}
+	$simple_red = new WC_Product_Simple();
+	$simple_red->set_name( 'KDR red simple' );
+	$simple_red->set_regular_price( 10 );
+	$attr_red_only = new WC_Product_Attribute();
+	$attr_red_only->set_id( $attr_id );
+	$attr_red_only->set_name( $attr_tax );
+	$attr_red_only->set_options( array( $red['term_id'] ) );
+	$simple_red->set_attributes( array( $attr_red_only ) );
+	$simple_red->save();
+	$made_posts[] = $simple_red->get_id();
+
+	set_rules( array( array( 'id' => 'a', 'title' => 'A', 'enabled' => true, 'type' => 'product', 'filter' => array( 'scope' => 'attributes', 'attributes' => array( $red['term_id'] ) ), 'config' => array( 'type' => 'percent', 'value' => 10 ) ) ) );
+	$arule = $repo->all()[0];
+	check( 'attribute rule keeps its scope', $arule['filter']['scope'], 'attributes' );
+	check( 'attribute IDs saved', $arule['filter']['attributes'], array( (int) $red['term_id'] ) );
+	check( 'red variation matches', $engine->matches_product( $arule, $variations['red'] ) );
+	check( 'blue variation does not match', $engine->matches_product( $arule, $variations['blue'] ), false );
+	check( '"Any colour" variation matches', $engine->matches_product( $arule, $variations['any'] ) );
+	check( 'variable parent matches (it offers red)', $engine->matches_product( $arule, wc_get_product( $variable->get_id() ) ) );
+	check( 'simple product with red matches', $engine->matches_product( $arule, wc_get_product( $simple_red->get_id() ) ) );
+	check( 'product without the attribute does not match', $engine->matches_product( $arule, wc_get_product( $sched_product->get_id() ) ), false );
+	$cp = $engine->catalog_price( $variations['red'] );
+	check( 'red variation is 10% off in the shop', $cp ? (float) $cp['price'] : null, 18.0 );
+
+	$req = new WP_REST_Request( 'GET', '/kayce-dr/v1/search' );
+	$req->set_param( 'kind', 'attributes' );
+	$req->set_param( 'search', 'Red' );
+	wp_set_current_user( (int) current( get_users( array( 'role' => 'administrator', 'fields' => 'ID', 'number' => 1 ) ) ) );
+	$found = rest_get_server()->dispatch( $req )->get_data();
+	// The label is "Attribute: Value"; an attribute made this request shows its slug, as WooCommerce caches labels.
+	check( 'search finds the value, labelled with its attribute', in_array( (int) $red['term_id'], array_map( 'intval', wp_list_pluck( (array) $found, 'id' ) ), true ) && (bool) preg_grep( '/: Red$/', wp_list_pluck( (array) $found, 'label' ) ) );
+	wp_set_current_user( 0 );
+
+	set_rules( array( array( 'id' => 'a', 'title' => 'A', 'enabled' => true, 'type' => 'product', 'filter' => array( 'scope' => 'attributes', 'attributes' => array() ), 'config' => array( 'type' => 'percent', 'value' => 10 ) ) ) );
+	check( 'empty attribute list matches nothing', $engine->matches_product( $repo->all()[0], $variations['red'] ), false );
+
+	wp_delete_term( $red['term_id'], $attr_tax );
+	wp_delete_term( $blue['term_id'], $attr_tax );
+	wc_delete_attribute( $attr_id );
 
 	// ---- "Add more" offers ------------------------------------------------
 	echo "\nOFFERS\n";

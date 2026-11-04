@@ -286,6 +286,19 @@ export const scopeSummary = ( filter = {} ) => {
 			count
 		);
 	}
+	if ( filter.scope === 'attributes' ) {
+		const count = ( filter.attributes || [] ).length;
+		return sprintf(
+			/* translators: %d: number of attribute values, such as Red or XL */
+			_n(
+				'%d attribute value',
+				'%d attribute values',
+				count,
+				'kayce-discount-rules'
+			),
+			count
+		);
+	}
 	return __( 'All products', 'kayce-discount-rules' );
 };
 
@@ -420,6 +433,17 @@ export const validateRule = ( rule ) => {
 	if ( filter.scope === 'brands' && ! ( filter.brands || [] ).length ) {
 		errors.push(
 			__( 'Choose at least one brand.', 'kayce-discount-rules' )
+		);
+	}
+	if (
+		filter.scope === 'attributes' &&
+		! ( filter.attributes || [] ).length
+	) {
+		errors.push(
+			__(
+				'Choose at least one attribute value.',
+				'kayce-discount-rules'
+			)
 		);
 	}
 
@@ -641,6 +665,7 @@ const baseRule = ( type ) => ( {
 		categories: [],
 		tags: [],
 		brands: [],
+		attributes: [],
 		exclude_products: [],
 		exclude_categories: [],
 		exclude_sale: false,

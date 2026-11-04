@@ -107,6 +107,14 @@ class Admin {
 			);
 		}
 
+		$table_styles = array();
+		foreach ( Settings::table_styles() as $value => $label ) {
+			$table_styles[] = array(
+				'value' => $value,
+				'label' => $label,
+			);
+		}
+
 		return array(
 			'rules'      => kayce_dr_engine()->repository()->all(),
 			'settings'   => Settings::all(),
@@ -114,6 +122,7 @@ class Admin {
 			'conditions' => $conditions,
 			'strategies' => $strategies,
 			'positions'  => $positions,
+			'tableStyles' => $table_styles,
 			'isPro'      => kayce_dr_is_pro(),
 			'upgradeUrl' => kayce_dr_upgrade_url( 'rules-screen' ),
 			'docsUrl'    => KAYCE_DR_DOCS_URL,
@@ -129,6 +138,7 @@ class Admin {
 			),
 			'productsUrl' => admin_url( 'edit.php?post_type=product' ),
 			'hasBrands'  => taxonomy_exists( 'product_brand' ),
+			'hasAttributes' => function_exists( 'wc_get_attribute_taxonomies' ) && (bool) wc_get_attribute_taxonomies(),
 			'timezone'   => wp_timezone_string(),
 			// What Pro adds, shown as locked cards in the free plugin.
 			'proTypes'   => array(

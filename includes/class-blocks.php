@@ -54,6 +54,9 @@ class Blocks {
 		if ( isset( $attributes['title'] ) ) {
 			$args['title'] = sanitize_text_field( $attributes['title'] );
 		}
+		if ( ! empty( $attributes['layout'] ) ) {
+			$args['style'] = sanitize_key( $attributes['layout'] );
+		}
 
 		$html = ( new Display( kayce_dr_engine() ) )->render_table( $product, $args );
 		if ( '' === $html ) {

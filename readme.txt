@@ -4,7 +4,7 @@ Tags: woocommerce, discount, bulk pricing, tiered pricing, dynamic pricing
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.3
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,7 +43,7 @@ Everything below is in the free plugin, with no limit on the number of rules.
 
 **Choose what each rule applies to**
 
-* All products, specific products, categories, tags or brands
+* All products, specific products, categories, tags, brands or attribute values (such as Colour: Red or Size: XL, down to the exact variation)
 * Exclude products or categories
 * Skip products that are already on sale
 
@@ -51,7 +51,7 @@ Everything below is in the free plugin, with no limit on the number of rules.
 
 * Struck-through original prices in the shop, on product pages and in the cart
 * Sale badges with the percentage saved (badge text is configurable)
-* A quantity pricing table on the product page that highlights the tier the shopper's quantity falls into
+* A quantity pricing table on the product page that highlights the tier the shopper's quantity falls into, shown as a table or as tier cards
 * "Add 2 more to get 15% off" messages on the product page and in the cart, which update as the quantity changes
 * A "You save" line in the cart and checkout totals
 * A **Quantity Pricing Table** block for block themes and a `[kayce_discount_table]` shortcode for everything else
@@ -122,7 +122,11 @@ No. Stored prices are never changed. Discounts are calculated on display and in 
 
 = Can I move or restyle the pricing table? =
 
-Choose its position under **Settings**, hide it and place the block or shortcode yourself, or copy `templates/pricing-table.php` to `yourtheme/woocommerce/kayce-discount-rules/pricing-table.php` and edit it.
+Choose its position and layout (table or tier cards) under **Settings**, hide it and place the block or shortcode yourself, or copy `templates/pricing-table.php` (or `pricing-cards.php`) to `yourtheme/woocommerce/kayce-discount-rules/` and edit it. The shortcode takes `style="cards"` and the block has a Layout option.
+
+= Can I discount one colour or size? =
+
+Yes. Choose **Attributes** under "Which products?" and pick values such as Red or XL. A variation counts only for the values it is set to, so a rule for Red discounts the red variation and not the blue one.
 
 = Is the source code for the admin screen available? =
 
@@ -141,6 +145,11 @@ No. Everything runs on your own site.
 5. A cart discount with a minimum spend, start and end dates, and a live preview.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: target rules by product attribute values, such as Colour: Red or Size: XL. Variations count only for the values they are set to.
+* New: show quantity pricing as tier cards instead of a table. Choose the layout under Settings, per block, or with `style="cards"` on the shortcode.
+* The "Add 2 more" message and active-tier highlight work with both layouts.
 
 = 1.1.3 =
 * Clearer plugin description, with what's free and links to guides and comparisons.

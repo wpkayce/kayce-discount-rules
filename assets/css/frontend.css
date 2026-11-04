@@ -36,6 +36,51 @@
 	font-weight: 600;
 }
 
+.kayce-dr-cards__label {
+	font-weight: 600;
+	margin: 0 0 0.4em;
+	font-size: 0.925em;
+}
+
+.kayce-dr-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr));
+	gap: 0.5em;
+	list-style: none;
+	margin: 0 0 1em;
+	padding: 0;
+	font-size: 0.925em;
+}
+
+.kayce-dr-card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15em;
+	margin: 0;
+	padding: 0.65em 0.75em;
+	border: 1px solid rgba(0, 0, 0, 0.12);
+	/* Follows the text colour, so it shows on light and dark themes. */
+	border-color: color-mix(in srgb, currentColor 20%, transparent);
+	border-radius: 8px;
+	text-align: center;
+}
+
+.kayce-dr-card__qty,
+.kayce-dr-card__price {
+	font-size: 0.9em;
+	opacity: 0.8;
+}
+
+.kayce-dr-card__discount {
+	font-size: 1.15em;
+}
+
+.kayce-dr-card.is-active {
+	border-color: #008060;
+	background: rgba(0, 128, 96, 0.08);
+	box-shadow: inset 0 0 0 1px #008060;
+}
+
 .kayce-dr-savings td {
 	color: #008060;
 	font-weight: 600;

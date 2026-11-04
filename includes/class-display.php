@@ -227,25 +227,32 @@ class Display {
 	}
 
 	/**
-	 * `[kayce_discount_table product="123"]`.
+	 * `[kayce_discount_table product="123" style="cards"]`.
 	 *
 	 * @param array|string $atts Attributes.
 	 * @return string
 	 */
 	public function shortcode( $atts ) {
-		$atts    = shortcode_atts( array( 'product' => 0 ), $atts, 'kayce_discount_table' );
+		$atts    = shortcode_atts(
+			array(
+				'product' => 0,
+				'style'   => '',
+			),
+			$atts,
+			'kayce_discount_table'
+		);
 		$product = $atts['product'] ? wc_get_product( absint( $atts['product'] ) ) : null;
 		if ( ! $product ) {
 			global $product;
 		}
-		return $this->render_table( $product );
+		return $this->render_table( $product, $atts['style'] ? array( 'style' => $atts['style'] ) : array() );
 	}
 
 	/**
 	 * Table HTML for a product, or '' when no tiered rule applies.
 	 *
 	 * @param \WC_Product|mixed $product Product.
-	 * @param array             $args    { title }.
+	 * @param array             $args    { title, style: table|cards }.
 	 * @return string
 	 */
 	public function render_table( $product, array $args = array() ) {
@@ -283,9 +290,13 @@ class Display {
 		wp_enqueue_style( 'kayce-dr-frontend' );
 		wp_enqueue_script( 'kayce-dr-frontend' );
 
+		$style = isset( $args['style'] ) ? $args['style'] : Settings::get( 'table_style' );
+		$style = array_key_exists( (string) $style, Settings::table_styles() ) ? $style : 'table';
+
 		ob_start();
 		wc_get_template(
-			'pricing-table.php',
+			// Cards have their own template, so themes that override pricing-table.php keep working.
+			'cards' === $style ? 'pricing-cards.php' : 'pricing-table.php',
 			array(
 				'product'    => $product,
 				'tables'     => $tables,

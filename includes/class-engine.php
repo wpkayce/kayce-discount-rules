@@ -131,6 +131,9 @@ class Engine {
 			case 'brands':
 				$match = (bool) array_intersect( wc_get_product_term_ids( $parent_id, 'product_brand' ), $filter['brands'] );
 				break;
+			case 'attributes':
+				$match = (bool) array_intersect( $this->attribute_term_ids( $product ), $filter['attributes'] );
+				break;
 			default:
 				$match = true;
 		}
@@ -143,6 +146,37 @@ class Engine {
 		 * @param \WC_Product $product Product.
 		 */
 		return (bool) apply_filters( 'kayce_dr_rule_matches_product', $match, $rule, $product );
+	}
+
+	/**
+	 * Attribute value term IDs a product carries. A variation counts only the
+	 * values it is set to (the red shirt is not the blue one); an attribute it
+	 * leaves as "Any" counts every value the parent offers.
+	 *
+	 * @param \WC_Product $product Product or variation.
+	 * @return int[]
+	 */
+	public function attribute_term_ids( $product ) {
+		$parent = $product->get_parent_id() ? wc_get_product( $product->get_parent_id() ) : $product;
+		if ( ! $parent ) {
+			return array();
+		}
+		$chosen = $product->is_type( 'variation' ) ? $product->get_attributes() : array();
+		$ids    = array();
+		foreach ( $parent->get_attributes() as $taxonomy => $attribute ) {
+			if ( ! $attribute instanceof \WC_Product_Attribute || ! $attribute->is_taxonomy() ) {
+				continue;
+			}
+			if ( ! empty( $chosen[ $taxonomy ] ) ) {
+				$term = get_term_by( 'slug', $chosen[ $taxonomy ], $taxonomy );
+				if ( $term ) {
+					$ids[] = (int) $term->term_id;
+				}
+				continue;
+			}
+			$ids = array_merge( $ids, array_map( 'intval', $attribute->get_options() ) );
+		}
+		return array_values( array_unique( $ids ) );
 	}
 
 	/**

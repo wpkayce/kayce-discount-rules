@@ -11,7 +11,14 @@ import {
 } from '@wordpress/components';
 import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
-import { arrowLeft, category, lock, store, tag } from '@wordpress/icons';
+import {
+	arrowLeft,
+	category,
+	lock,
+	store,
+	swatch,
+	tag,
+} from '@wordpress/icons';
 import { displayShortcut } from '@wordpress/keycodes';
 
 import EntityTokens from './EntityTokens';
@@ -336,6 +343,22 @@ export default function RuleEditor( {
 											},
 										  ]
 									: [] ),
+								...( boot.hasAttributes
+									? [
+											{
+												value: 'attributes',
+												icon: swatch,
+												label: __(
+													'Attributes',
+													'kayce-discount-rules'
+												),
+												description: __(
+													'Colours, sizes and other values',
+													'kayce-discount-rules'
+												),
+											},
+										  ]
+									: [] ),
 							] }
 						/>
 						{ rule.filter.scope === 'products' && (
@@ -381,6 +404,23 @@ export default function RuleEditor( {
 								value={ rule.filter.brands }
 								onChange={ ( brands ) =>
 									setFilter( { brands } )
+								}
+							/>
+						) }
+						{ rule.filter.scope === 'attributes' && (
+							<EntityTokens
+								kind="attributes"
+								label={ __(
+									'Attribute values',
+									'kayce-discount-rules'
+								) }
+								help={ __(
+									'Start typing a value, such as Red or XL. A variation counts only for the values it is set to.',
+									'kayce-discount-rules'
+								) }
+								value={ rule.filter.attributes || [] }
+								onChange={ ( attributes ) =>
+									setFilter( { attributes } )
 								}
 							/>
 						) }

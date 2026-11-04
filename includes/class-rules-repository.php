@@ -134,7 +134,7 @@ class Rules_Repository {
 		$type = isset( $raw['type'] ) ? sanitize_key( $raw['type'] ) : 'product';
 
 		$filter = isset( $raw['filter'] ) && is_array( $raw['filter'] ) ? $raw['filter'] : array();
-		$scope  = isset( $filter['scope'] ) && in_array( $filter['scope'], array( 'all', 'products', 'categories', 'tags', 'brands' ), true ) ? $filter['scope'] : 'all';
+		$scope  = isset( $filter['scope'] ) && in_array( $filter['scope'], array( 'all', 'products', 'categories', 'tags', 'brands', 'attributes' ), true ) ? $filter['scope'] : 'all';
 
 		$handler = Rule_Types::get( $type );
 		$config  = isset( $raw['config'] ) && is_array( $raw['config'] ) ? $raw['config'] : array();
@@ -165,6 +165,7 @@ class Rules_Repository {
 				'categories'         => self::ids( $filter, 'categories' ),
 				'tags'               => self::ids( $filter, 'tags' ),
 				'brands'             => self::ids( $filter, 'brands' ),
+				'attributes'         => self::ids( $filter, 'attributes' ),
 				'exclude_products'   => self::ids( $filter, 'exclude_products' ),
 				'exclude_categories' => self::ids( $filter, 'exclude_categories' ),
 				'exclude_sale'       => ! empty( $filter['exclude_sale'] ),

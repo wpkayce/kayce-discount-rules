@@ -27,7 +27,13 @@ import {
  */
 function PagePreview( { draft } ) {
 	const table = (
-		<div className="kdr-page__table">
+		<div
+			className={
+				draft.table_style === 'cards'
+					? 'kdr-page__table is-cards'
+					: 'kdr-page__table'
+			}
+		>
 			<strong>{ draft.table_title }</strong>
 			{ [
 				{ min: 5, max: 9, type: 'percent', value: 10 },
@@ -151,6 +157,18 @@ export default function SettingsScreen( { settings, setSettings } ) {
 						label={ __( 'Table heading', 'kayce-discount-rules' ) }
 						value={ draft.table_title }
 						onChange={ ( table_title ) => set( { table_title } ) }
+					/>
+					<SelectControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={ __( 'Layout', 'kayce-discount-rules' ) }
+						help={ __(
+							'Tier cards show each quantity as a box, which suits stores with two to four tiers.',
+							'kayce-discount-rules'
+						) }
+						value={ draft.table_style || 'table' }
+						options={ boot.tableStyles || [] }
+						onChange={ ( table_style ) => set( { table_style } ) }
 					/>
 				</section>
 

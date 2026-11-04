@@ -1,13 +1,13 @@
 import { registerBlockType } from '@wordpress/blocks';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
-import { PanelBody, TextControl } from '@wordpress/components';
+import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 
 import metadata from './block.json';
 
 function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps();
-	const { productId, title } = attributes;
+	const { productId, title, layout } = attributes;
 
 	return (
 		<>
@@ -41,6 +41,32 @@ function Edit( { attributes, setAttributes } ) {
 							setAttributes( {
 								productId: parseInt( value, 10 ) || 0,
 							} )
+						}
+					/>
+					<SelectControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={ __( 'Layout', 'kayce-discount-rules' ) }
+						value={ layout || '' }
+						options={ [
+							{
+								value: '',
+								label: __(
+									'Use the plugin setting',
+									'kayce-discount-rules'
+								),
+							},
+							{
+								value: 'table',
+								label: __( 'Table', 'kayce-discount-rules' ),
+							},
+							{
+								value: 'cards',
+								label: __( 'Tier cards', 'kayce-discount-rules' ),
+							},
+						] }
+						onChange={ ( value ) =>
+							setAttributes( { layout: value } )
 						}
 					/>
 				</PanelBody>

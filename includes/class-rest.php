@@ -103,7 +103,7 @@ class Rest {
 				'args'                => array(
 					'kind'    => array(
 						'type'     => 'string',
-						'enum'     => array( 'products', 'categories', 'tags', 'brands' ),
+						'enum'     => array( 'products', 'categories', 'tags', 'brands', 'attributes' ),
 						'required' => true,
 					),
 					'search'  => array(
@@ -186,6 +186,34 @@ class Rest {
 			'brands'     => 'product_brand',
 		);
 		$kind       = $request->get_param( 'kind' );
+
+		// Attribute values live in one taxonomy per attribute (pa_color, pa_size…),
+		// so they are labelled "Colour: Red".
+		if ( 'attributes' === $kind ) {
+			$names = function_exists( 'wc_get_attribute_taxonomy_names' ) ? wc_get_attribute_taxonomy_names() : array();
+			if ( ! $names ) {
+				return rest_ensure_response( $out );
+			}
+			$args = array(
+				'taxonomy'   => $names,
+				'hide_empty' => false,
+				'number'     => 30,
+			);
+			if ( $include ) {
+				$args['include'] = $include;
+				$args['number']  = count( $include );
+			} else {
+				$args['search'] = $search;
+			}
+			$terms = get_terms( $args );
+			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+				$out[] = array(
+					'id'    => (int) $term->term_id,
+					'label' => html_entity_decode( wc_attribute_label( $term->taxonomy ) . ': ' . $term->name, ENT_QUOTES, 'UTF-8' ),
+				);
+			}
+			return rest_ensure_response( $out );
+		}
 
 		if ( isset( $taxonomies[ $kind ] ) ) {
 			$args = array(
