@@ -152,6 +152,11 @@ class Admin {
 					'label'       => __( 'Free gift', 'kayce-discount-rules' ),
 					'description' => __( 'Add a free product to the cart automatically.', 'kayce-discount-rules' ),
 				),
+				array(
+					'id'          => 'free_shipping',
+					'label'       => __( 'Free shipping', 'kayce-discount-rules' ),
+					'description' => __( 'Free delivery on qualifying orders, like free shipping over 75.', 'kayce-discount-rules' ),
+				),
 			),
 			'proConditions' => array(
 				__( 'Cart subtotal', 'kayce-discount-rules' ),

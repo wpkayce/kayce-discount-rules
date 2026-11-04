@@ -39,6 +39,7 @@ export const TYPE_STYLE = {
 	bogo: { icon: gift, tone: 'amber' },
 	cart: { icon: payment, tone: 'amber' },
 	free_gift: { icon: gift, tone: 'amber' },
+	free_shipping: { icon: shipping, tone: 'teal' },
 };
 
 export function TypeIcon( { type, size = 40 } ) {

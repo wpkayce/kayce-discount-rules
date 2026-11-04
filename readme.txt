@@ -74,7 +74,7 @@ Everything below is in the free plugin, with no limit on the number of rules.
 
 **Pro**
 
-[Kayce Discount Rules Pro](https://wpkayce.io/plugins/kayce-discount-rules/) adds Buy X Get Y, free gifts, conditions (cart subtotal, item count, user role, first order, weekday and time-of-day schedules), and control over how rules stack. Rules you create in the free plugin keep working when you add Pro.
+[Kayce Discount Rules Pro](https://wpkayce.io/plugins/kayce-discount-rules/) adds Buy X Get Y, free gifts, free shipping rules, conditions (cart subtotal, item count, user role, first order, shipping country, email domain, purchase history, weekday and time-of-day schedules), and control over how rules stack. Rules you create in the free plugin keep working when you add Pro.
 
 == Installation ==
 
@@ -86,7 +86,7 @@ Everything below is in the free plugin, with no limit on the number of rules.
 
 = Is the free version limited? =
 
-No rule limits, and no time limit. Product discounts, tiered and bulk pricing, cart discounts, category, tag and brand targeting, exclusions and scheduled sales are all free. Pro adds Buy X Get Y, free gifts, conditions such as user role and first order, weekday and time schedules, and rule stacking.
+No rule limits, and no time limit. Product discounts, tiered and bulk pricing, cart discounts, category, tag, brand and attribute targeting, exclusions and scheduled sales are all free. Pro adds Buy X Get Y, free gifts, free shipping, conditions such as user role, first order, shipping country and purchase history, weekday and time schedules, and rule stacking.
 
 = Can I discount a whole category? =
 
@@ -150,6 +150,7 @@ No. Everything runs on your own site.
 * New: target rules by product attribute values, such as Colour: Red or Size: XL. Variations count only for the values they are set to.
 * New: show quantity pricing as tier cards instead of a table. Choose the layout under Settings, per block, or with `style="cards"` on the shortcode.
 * The "Add 2 more" message and active-tier highlight work with both layouts.
+* Pro 1.5.0 adds free shipping rules and shipping country, email domain and purchase history conditions; the rule gallery now lists Free shipping.
 
 = 1.1.3 =
 * Clearer plugin description, with what's free and links to guides and comparisons.
