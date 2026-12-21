@@ -579,6 +579,21 @@ try {
 	check( 'setting off: no offer in the cart', apply_filters( 'woocommerce_get_item_data', array(), $cart->get_cart()[ $line ] ), array() );
 	Settings::save( $saved_offers );
 	$cart->empty_cart();
+
+	echo "\nreview prompt\n";
+	$rp   = '\\Kayce\\DiscountRules\\Review_Prompt';
+	$now  = 1800000000;
+	$day  = DAY_IN_SECONDS;
+	check( 'review: 3 orders after 14 days is due', $rp::is_due( 3, $now - 14 * $day, $now ) );
+	check( 'review: 2 orders after 30 days is not due', $rp::is_due( 2, $now - 30 * $day, $now ), false );
+	check( 'review: 50 orders after 13 days is not due', $rp::is_due( 50, $now - 13 * $day, $now ), false );
+	$saved_installed = get_option( $rp::INSTALLED, null );
+	delete_option( $rp::INSTALLED );
+	$first = $rp::installed_at();
+	check( 'review: install time recorded when missing', (int) get_option( $rp::INSTALLED ), $first );
+	update_option( $rp::INSTALLED, $now - 100 );
+	check( 'review: install time kept once set', $rp::installed_at(), $now - 100 );
+	null === $saved_installed ? delete_option( $rp::INSTALLED ) : update_option( $rp::INSTALLED, $saved_installed );
 } finally {
 	if ( function_exists( 'WC' ) && WC()->cart ) {
 		WC()->cart->empty_cart();

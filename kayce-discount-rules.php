@@ -3,7 +3,7 @@
  * Plugin Name:          Kayce Discount Rules – Dynamic & Tiered Pricing for WooCommerce
  * Plugin URI:           https://wpkayce.io/plugins/kayce-discount-rules/
  * Description:          Tiered and bulk pricing, scheduled sales and cart discounts for WooCommerce, with no coupon codes. Works with the Cart and Checkout blocks.
- * Version:              1.2.0
+ * Version:              1.2.1
  * Author:               wpkayce
  * Author URI:           https://wpkayce.io
  * License:              GPL-2.0-or-later
@@ -14,14 +14,14 @@
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
  * WC requires at least: 8.0
- * WC tested up to:      11.2
+ * WC tested up to:      11.4
  *
  * @package KayceDiscountRules
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KAYCE_DR_VERSION', '1.2.0' );
+define( 'KAYCE_DR_VERSION', '1.2.1' );
 define( 'KAYCE_DR_FILE', __FILE__ );
 define( 'KAYCE_DR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KAYCE_DR_URL', plugin_dir_url( __FILE__ ) );
@@ -30,6 +30,16 @@ define( 'KAYCE_DR_SUPPORT_URL', 'https://wpkayce.io/support/?plugin=kayce-discou
 
 require_once KAYCE_DR_DIR . 'includes/autoload.php';
 require_once KAYCE_DR_DIR . 'includes/functions.php';
+
+register_activation_hook(
+	__FILE__,
+	static function () {
+		add_option( 'kayce_dr_installed', time(), '', false );
+		if ( ! get_option( 'kayce_dr_rules' ) ) {
+			update_option( 'kayce_dr_welcome', 1, false );
+		}
+	}
+);
 
 add_action(
 	'before_woocommerce_init',

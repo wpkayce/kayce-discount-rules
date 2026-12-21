@@ -10,20 +10,24 @@ namespace Kayce\DiscountRules;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * One notice, on this plugin's own screen, once rules have discounted enough
- * orders to judge the plugin by. Dismissing it removes it for good.
+ * One notice, on this plugin's own screen, once rules have discounted a few
+ * orders and the store has had the plugin for two weeks. Dismissing it removes
+ * it for good.
  */
 class Review_Prompt {
 
 	const OPTION     = 'kayce_dr_review_dismissed';
 	const ACTION     = 'kayce_dr_dismiss_review';
-	const MIN_ORDERS = 10;
+	const INSTALLED  = 'kayce_dr_installed';
+	const MIN_ORDERS = 3;
+	const MIN_DAYS   = 14;
 	const REVIEW_URL = 'https://wordpress.org/support/plugin/kayce-discount-rules/reviews/#new-post';
 
 	/**
 	 * Hooks.
 	 */
 	public function register() {
+		self::installed_at();
 		add_action( 'admin_notices', array( $this, 'notice' ) );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'dismiss' ) );
 	}
@@ -42,7 +46,35 @@ class Review_Prompt {
 			return false;
 		}
 		$stats = Stats::get();
-		return $stats['orders'] >= self::MIN_ORDERS;
+		return self::is_due( (int) $stats['orders'], self::installed_at(), time() );
+	}
+
+	/**
+	 * When the plugin was first seen on this site. Recorded on activation, or
+	 * on the first admin request after updating from a version without it.
+	 *
+	 * @return int Unix time.
+	 */
+	public static function installed_at() {
+		$installed = (int) get_option( self::INSTALLED, 0 );
+		if ( ! $installed ) {
+			$installed = time();
+			add_option( self::INSTALLED, $installed, '', false );
+		}
+		return $installed;
+	}
+
+	/**
+	 * Whether it's time to ask: enough discounted orders in the last 30 days,
+	 * and enough days since install to judge the plugin by.
+	 *
+	 * @param int $orders    Discounted orders in the last 30 days.
+	 * @param int $installed Install time.
+	 * @param int $now       Current time.
+	 * @return bool
+	 */
+	public static function is_due( $orders, $installed, $now ) {
+		return $orders >= self::MIN_ORDERS && ( $now - $installed ) >= self::MIN_DAYS * DAY_IN_SECONDS;
 	}
 
 	/**

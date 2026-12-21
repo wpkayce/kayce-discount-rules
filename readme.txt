@@ -2,9 +2,9 @@
 Contributors: wpkayce
 Tags: woocommerce, discount, bulk pricing, tiered pricing, dynamic pricing
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,7 +53,7 @@ Everything below is in the free plugin, with no limit on the number of rules.
 * Sale badges with the percentage saved (badge text is configurable)
 * A quantity pricing table on the product page that highlights the tier the shopper's quantity falls into, shown as a table or as tier cards
 * "Add 2 more to get 15% off" messages on the product page and in the cart, which update as the quantity changes
-* A "You save" line in the cart and checkout totals
+* How much each line saves in the cart: a "Save" badge on each line in the Cart block, and a "You save" line in the totals of the classic cart and checkout
 * A **Quantity Pricing Table** block for block themes and a `[kayce_discount_table]` shortcode for everything else
 
 **Easy to set up**
@@ -139,12 +139,21 @@ No. Everything runs on your own site.
 == Screenshots ==
 
 1. Rules list with 30-day usage stats.
-2. Editing a bulk pricing rule with the live preview.
-3. Quantity pricing table on a product page.
-4. Discounted prices in the cart.
+2. Editing a bulk pricing rule, with the live preview at a quantity of 4.
+3. Quantity pricing shown as tier cards on a product page, with "Add 2 more to get 15% off".
+4. Discounted prices in the Cart block, with the next-tier offer under the line.
 5. A cart discount with a minimum spend, start and end dates, and a live preview.
+6. On a new store, the Discount Rules screen starts with ready-made templates.
 
 == Changelog ==
+
+= 1.2.1 =
+* New: when you have no rules yet, the Discount Rules screen shows the templates straight away, so your first discount is one click from a template.
+* New: after activation, a one-time notice on the Plugins screen links to the templates. It appears once and is never shown again.
+* The review request now appears after 3 discounted orders and at least 14 days with the plugin, instead of 10 orders in 30 days. It still shows once, only on the Discount Rules screen, and dismissing it removes it for good.
+* New screenshots of the current screens.
+* Tested with WordPress 7.2 and WooCommerce 11.4.
+* Readme: clarified that the "You save" line appears in the classic cart and checkout totals; the Cart block shows a "Save" badge on each line instead.
 
 = 1.2.0 =
 * New: target rules by product attribute values, such as Colour: Red or Size: XL. Variations count only for the values they are set to.

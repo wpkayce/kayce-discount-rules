@@ -12,10 +12,37 @@ import { boot, blankRule, templates, isTypeAvailable } from '../data';
  * @param {Function} props.onPick  Receives the new rule.
  * @param {Function} props.onClose Close.
  */
-export default function NewRuleModal( { onPick, onClose } ) {
+/**
+ * Template cards. Used in the new-rule window and on the empty rules list.
+ *
+ * @param {Object}   props
+ * @param {Function} props.onPick Receives the new rule.
+ */
+export function TemplateGrid( { onPick } ) {
 	const ready = templates().filter( ( t ) =>
 		isTypeAvailable( t.make().type )
 	);
+	return (
+		<div className="kdr-new__grid">
+			{ ready.map( ( template ) => (
+				<button
+					type="button"
+					key={ template.id }
+					className="kdr-new__card"
+					onClick={ () => onPick( template.make() ) }
+				>
+					<span className="kdr-new__icon" aria-hidden="true">
+						<Icon icon={ ICONS[ template.icon ] } size={ 24 } />
+					</span>
+					<strong>{ template.title }</strong>
+					<span>{ template.description }</span>
+				</button>
+			) ) }
+		</div>
+	);
+}
+
+export default function NewRuleModal( { onPick, onClose } ) {
 	const locked = boot.isPro
 		? []
 		: boot.proTypes.filter( ( pro ) => ! isTypeAvailable( pro.id ) );
@@ -30,22 +57,7 @@ export default function NewRuleModal( { onPick, onClose } ) {
 			<h3 className="kdr-new__heading">
 				{ __( 'Start from a template', 'kayce-discount-rules' ) }
 			</h3>
-			<div className="kdr-new__grid">
-				{ ready.map( ( template ) => (
-					<button
-						type="button"
-						key={ template.id }
-						className="kdr-new__card"
-						onClick={ () => onPick( template.make() ) }
-					>
-						<span className="kdr-new__icon" aria-hidden="true">
-							<Icon icon={ ICONS[ template.icon ] } size={ 24 } />
-						</span>
-						<strong>{ template.title }</strong>
-						<span>{ template.description }</span>
-					</button>
-				) ) }
-			</div>
+			<TemplateGrid onPick={ onPick } />
 
 			<h3 className="kdr-new__heading">
 				{ __( 'Or start from scratch', 'kayce-discount-rules' ) }

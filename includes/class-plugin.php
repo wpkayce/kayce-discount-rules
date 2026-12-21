@@ -77,6 +77,7 @@ final class Plugin {
 		if ( is_admin() ) {
 			( new Admin() )->register();
 			( new Review_Prompt() )->register();
+			( new Welcome() )->register();
 		}
 
 		add_filter( 'plugin_action_links_' . plugin_basename( KAYCE_DR_FILE ), array( $this, 'action_links' ) );

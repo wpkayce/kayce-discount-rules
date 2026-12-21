@@ -25,7 +25,7 @@ import {
 	people,
 } from '@wordpress/icons';
 
-import NewRuleModal from './NewRuleModal';
+import NewRuleModal, { TemplateGrid } from './NewRuleModal';
 import ProCard from './ProCard';
 import { Pill, Segmented, StatTile, TypeIcon } from './ui';
 import { useToast } from '../notices';
@@ -274,16 +274,19 @@ export default function RulesScreen( { rules, setRules, onEdit, onCreate } ) {
 					</h2>
 					<p>
 						{ __(
-							'Run a store-wide sale, discount a category, or reward customers who buy more. Pick a ready-made template and adjust it in seconds.',
+							'Run a store-wide sale, discount a category, or reward customers who buy more. Pick a template below and adjust it in seconds. Nothing changes in your shop until you save.',
 							'kayce-discount-rules'
 						) }
 					</p>
+					<div className="kdr-empty__templates">
+						<TemplateGrid onPick={ onCreate } />
+					</div>
 					<Button
-						variant="primary"
+						variant="secondary"
 						icon={ plus }
 						onClick={ () => setPicking( true ) }
 					>
-						{ __( 'Add your first rule', 'kayce-discount-rules' ) }
+						{ __( 'Start from scratch', 'kayce-discount-rules' ) }
 					</Button>
 				</div>
 			) }
