@@ -9,7 +9,7 @@
  */
 
 $_SERVER['SERVER_NAME'] = 'localhost';
-require '/Users/rohitkc/Local Sites/wpkayce/app/public/wp-load.php';
+require dirname( __DIR__, 4 ) . '/wp-load.php';
 
 use Kayce\DiscountRules\Rules_Repository;
 use Kayce\DiscountRules\Settings;
