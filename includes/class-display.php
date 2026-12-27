@@ -47,6 +47,7 @@ class Display {
 		add_filter( 'woocommerce_get_price_html', array( $this, 'price_html' ), 20, 2 );
 		add_filter( 'woocommerce_product_is_on_sale', array( $this, 'is_on_sale' ), 20, 2 );
 		add_filter( 'woocommerce_sale_flash', array( $this, 'sale_flash' ), 20, 3 );
+		add_filter( 'woocommerce_show_variation_price', array( $this, 'show_variation_price' ), 20, 2 );
 		// On init so the block's block.json can reference the stylesheet handle.
 		add_action( 'init', array( $this, 'register_assets' ), 1 );
 		add_action( 'wp', array( $this, 'place_table' ) );
@@ -68,6 +69,24 @@ class Display {
 				'strategy'  => 'defer',
 			)
 		);
+	}
+
+	/**
+	 * Show the chosen variation's price when a rule makes variations differ.
+	 *
+	 * WooCommerce hides it when all stored prices match, and rules never
+	 * change stored prices, so a discount on one colour would not show.
+	 *
+	 * @param bool                 $show    Whether WooCommerce shows the price.
+	 * @param \WC_Product_Variable $product Variable product.
+	 * @return bool
+	 */
+	public function show_variation_price( $show, $product ) {
+		if ( $show || ! $product instanceof \WC_Product_Variable || ! $this->engine->active_rules() ) {
+			return $show;
+		}
+		$range = $this->variable_range( $product );
+		return $range['discounted'] && $range['min'] !== $range['max'];
 	}
 
 	/**

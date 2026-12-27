@@ -531,6 +531,16 @@ try {
 	$cp = $engine->catalog_price( $variations['red'] );
 	check( 'red variation is 10% off in the shop', $cp ? (float) $cp['price'] : null, 18.0 );
 
+	// All variations cost 20, so WooCommerce would hide the chosen one's price.
+	$display = new \Kayce\DiscountRules\Display( $engine );
+	$parent  = wc_get_product( $variable->get_id() );
+	check( 'variation price shows when only red is discounted', $display->show_variation_price( false, $parent ) );
+	check( 'red variation price reaches the product page', false !== strpos( $parent->get_available_variation( $variations['red'] )['price_html'], '18' ) );
+	set_rules( array() );
+	$display = new \Kayce\DiscountRules\Display( $engine );
+	check( 'WooCommerce decides when no rule applies', $display->show_variation_price( false, $parent ), false );
+	set_rules( array( array( 'id' => 'a', 'title' => 'A', 'enabled' => true, 'type' => 'product', 'filter' => array( 'scope' => 'attributes', 'attributes' => array( $red['term_id'] ) ), 'config' => array( 'type' => 'percent', 'value' => 10 ) ) ) );
+
 	$req = new WP_REST_Request( 'GET', '/kayce-dr/v1/search' );
 	$req->set_param( 'kind', 'attributes' );
 	$req->set_param( 'search', 'Red' );
